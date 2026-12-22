@@ -139,7 +139,9 @@ kept in env files for consistency.) If the env file is missing, recreate it from
 
 ## 6. PHASE 5 — what's left (for Grok)
 
-### A. Safe code work (no effect on the live site)
+### A. Safe code work (no effect on the live site) — done on the Phase 5 PR
+(`firestore.rules`, `storage.rules`, indexes/config, Supabase dead-code removal).
+
 1. **Security rules + config files:**
    - `firestore.rules` — require `request.auth != null`; re-encode the old RLS:
      users read any profile but only an **admin** may flip `is_revoked`/roles; a

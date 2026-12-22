@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { addDoc, collection } from 'firebase/firestore';
-import { db } from '@/integrations/firebase/client';
+import { auth, db } from '@/integrations/firebase/client';
 import { RE1Question } from '@/types/re1';
 
 export const useRE1Session = () => {
@@ -37,7 +37,7 @@ export const useRE1Session = () => {
       });
 
       const payload = {
-        user_id: userId ?? null,
+        user_id: userId ?? auth.currentUser?.uid ?? null,
         session_type: type,
         completed_at: new Date().toISOString(),
         created_at: new Date().toISOString(),
@@ -51,9 +51,9 @@ export const useRE1Session = () => {
 
       const ref = await addDoc(collection(db, 're1_user_sessions'), payload);
       return { data: { id: ref.id, ...payload }, error: null };
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Failed to save session:', err);
-      return { data: null, error: err.message };
+      return { data: null, error: err instanceof Error ? err.message : 'Failed to save session' };
     } finally {
       setSaving(false);
     }
