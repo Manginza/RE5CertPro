@@ -1,6 +1,17 @@
 import { useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { RE1Question, RE1TopicTag, RE1ComplexityLevel } from '@/types/re1';
+import { RE1Question } from '@/types/re1';
+
+const MOCK_SIZE = 80;
+
+function shuffle<T>(items: T[]): T[] {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
 
 export const useRE1Questions = () => {
   const [loading, setLoading] = useState(false);
@@ -14,7 +25,7 @@ export const useRE1Questions = () => {
         .from('re1_questions')
         .select('*')
         .eq('is_active', true)
-        .limit(options.limit || 20);
+        .lt('question_number', 3000);
 
       if (options.topics.length > 0) {
         query = query.in('topic_tag', options.topics);
@@ -25,10 +36,9 @@ export const useRE1Questions = () => {
 
       const { data, error: sbError } = await query;
       if (sbError) throw sbError;
-      
-      // Shuffle client side
-      const shuffled = (data as RE1Question[]).sort(() => 0.5 - Math.random());
-      return { data: shuffled, error: null };
+
+      const shuffled = shuffle((data as RE1Question[]) ?? []);
+      return { data: shuffled.slice(0, options.limit || 20), error: null };
     } catch (err: any) {
       console.error(err);
       setError(err.message);
@@ -42,40 +52,20 @@ export const useRE1Questions = () => {
     setLoading(true);
     setError(null);
     try {
-      const easyPoolRes = await supabase
+      const { data, error: sbError } = await supabase
         .from('re1_questions')
         .select('*')
         .eq('is_active', true)
-        .in('complexity_level', [1, 2])
-        .limit(80); 
+        .lt('question_number', 3000);
 
-      const hardPoolRes = await supabase
-        .from('re1_questions')
-        .select('*')
-        .eq('is_active', true)
-        .in('complexity_level', [3, 4])
-        .limit(80);
-
-      if (easyPoolRes.error) throw easyPoolRes.error;
-      if (hardPoolRes.error) throw hardPoolRes.error;
-
-      const easy = (easyPoolRes.data as RE1Question[]).sort(() => 0.5 - Math.random());
-      const hard = (hardPoolRes.data as RE1Question[]).sort(() => 0.5 - Math.random());
-
-      // Try to assemble, if not enough questions just use what we have
-      const part1 = easy.slice(0, 18);
-      const part2 = hard.slice(0, 44);
-      const part3 = easy.slice(18, 36);
-
-      // If we don't have enough to fill 80 exactly, just merge whatever is available
-      let assembled = [...part1, ...part2, ...part3];
-      
-      // Fallback if db lacks questions:
-      if (assembled.length === 0) {
-          assembled = [...easy, ...hard].sort(() => 0.5 - Math.random());
+      if (sbError) throw sbError;
+      const bank = shuffle((data as RE1Question[]) ?? []);
+      if (bank.length < MOCK_SIZE) {
+        const message = `RE1 mock exam needs ${MOCK_SIZE} practice questions, but only ${bank.length} are available.`;
+        setError(message);
+        return { data: null, error: message };
       }
-
-      return { data: assembled, error: null };
+      return { data: bank.slice(0, MOCK_SIZE), error: null };
     } catch (err: any) {
       console.error(err);
       setError(err.message);

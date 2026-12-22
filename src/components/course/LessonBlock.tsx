@@ -115,6 +115,26 @@ export const LessonBlock: React.FC<Props> = ({ lesson, number, total = 14 }) => 
         </div>
       )}
 
+      {(lesson.statutoryAnchor || lesson.plainLanguageRule || lesson.clockStarts || lesson.scenario || lesson.moonstoneTrap) && (
+        <div className="grid gap-3 rounded-2xl border border-border bg-card/60 p-4 text-sm sm:p-6">
+          {lesson.statutoryAnchor && (
+            <p><span className="font-semibold">Statutory anchor. </span>{lesson.statutoryAnchor}</p>
+          )}
+          {lesson.plainLanguageRule && (
+            <p><span className="font-semibold">Rule. </span>{lesson.plainLanguageRule}</p>
+          )}
+          {lesson.clockStarts && (
+            <p><span className="font-semibold">Clock starts. </span>{lesson.clockStarts}</p>
+          )}
+          {lesson.scenario && (
+            <p><span className="font-semibold">Scenario. </span>{lesson.scenario}</p>
+          )}
+          {lesson.moonstoneTrap && (
+            <p><span className="font-semibold">Moonstone trap. </span>{lesson.moonstoneTrap}</p>
+          )}
+        </div>
+      )}
+
       {/* ── Concept + statutory references ──────────────────────────────── */}
       <Collapsible defaultOpen>
         <CollapsibleTrigger asChild>

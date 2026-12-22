@@ -5,6 +5,7 @@ import { useRE1Session } from '@/hooks/useRE1Session';
 import { RE1QuestionCard } from '@/components/re1/RE1QuestionCard';
 import { RE1Timer } from '@/components/re1/RE1Timer';
 import { RE1Question } from '@/types/re1';
+import { useClaudeAuth } from '@/ClaudeAuth';
 
 const STORAGE_KEY = 're1_mock_exam_end_time';
 const ANSWERS_KEY = 're1_mock_exam_answers';
@@ -13,6 +14,7 @@ const RE1MockExamPage = () => {
   const navigate = useNavigate();
   const { fetchMockExamQuestions, loading, error } = useRE1Questions();
   const { saveSession, saving } = useRE1Session();
+  const { user } = useClaudeAuth();
   
   const [questions, setQuestions] = useState<RE1Question[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -69,9 +71,8 @@ const RE1MockExamPage = () => {
     localStorage.removeItem(STORAGE_KEY);
     localStorage.removeItem(ANSWERS_KEY);
 
-    // Save session to Supabase
-    // Using a mocked user_id for now as auth is not fully hooked up in UI
     const res = await saveSession({
+      userId: user?.id,
       type: 'mock_exam',
       questions,
       answers,

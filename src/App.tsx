@@ -32,6 +32,9 @@ import CookiePolicyPage from "./pages/CookiePolicyPage";
 import { Footer } from "./components/Footer";
 import { CookieConsent } from "./components/CookieConsent";
 import { MainNav } from "./components/MainNav";
+import SignInPage from "./pages/SignInPage";
+import ReadinessMockPage from "./pages/ReadinessMockPage";
+import RE1ReadinessPage from "./pages/re1/RE1ReadinessPage";
 
 const queryClient = new QueryClient();
 
@@ -45,6 +48,8 @@ const App = () => (
           <MainNav />
           <Routes>
             <Route path="/" element={<Index />} />
+            <Route path="/signin" element={<SignInPage />} />
+            <Route path="/readiness" element={<ReadinessMockPage />} />
             <Route path="/course" element={<CoursePage />} />
             <Route path="/cpd-calculator" element={<CPDCalculatorPage />} />
             <Route path="/community" element={<CommunityPage />} />
@@ -68,6 +73,7 @@ const App = () => (
             <Route path="/re1/mock-exam" element={<RE1Guard><RE1MockExamPage /></RE1Guard>} />
             <Route path="/re1/mock-exam/results" element={<RE1Guard><RE1ResultsPage /></RE1Guard>} />
             <Route path="/re1/study-guide" element={<RE1Guard><RE1StudyGuidePage /></RE1Guard>} />
+            <Route path="/re1/readiness" element={<RE1Guard><RE1ReadinessPage /></RE1Guard>} />
 
             <Route path="*" element={<NotFound />} />
           </Routes>

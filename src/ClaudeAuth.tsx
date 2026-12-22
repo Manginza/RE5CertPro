@@ -299,7 +299,7 @@ const GoogleIcon = () => (
   </svg>
 );
 
-const AuthForm: React.FC = () => {
+export const AuthForm: React.FC = () => {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

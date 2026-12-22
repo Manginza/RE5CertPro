@@ -19,7 +19,7 @@ This suite is the enforcement layer. It runs in CI/local on every change and
 **fails the build** if any of the following regress. It validates **all
 content surfaces**:
 
-- The RE5 mock-exam bank (325 questions in `RE5Exam.jsx`)
+- The RE5 mock-exam bank (337 questions in `RE5Exam.jsx`, including trap drills)
 - The RE5 Task 4 deep-dive lessons (14 lessons × 5 questions)
 - The RE5 other-task coverage lessons (7 lessons × 5 questions)
 - The RE5 supplementary lessons (4 lessons × 5 questions)
@@ -29,7 +29,7 @@ content surfaces**:
 
 | Check | Why it matters |
 |---|---|
-| 325 unique question IDs in the mock bank | No accidental loss or duplication |
+| 337 unique question IDs in the mock bank | No accidental loss or duplication |
 | Every question has exactly 4 non-empty options | Structural integrity |
 | No duplicate option text within a question | Catches copy-paste bugs |
 | Answer index is 0–3 (mock) / A–D (lessons) | Valid key |
@@ -78,7 +78,7 @@ Confirmed across all content surfaces:
 - **Debarment** — section 14 (FSP-initiated) vs FSR Act s153
   (FSCA-initiated); 5-day notification / 15-day grounds / 6-month
   former-rep window.
-- **FAIS Ombud** — R800,000 cap, 6-week internal window, 6-month
+- **FAIS Ombud** — R3,500,000 cap from 1 July 2024 (R800,000 historical), 6-week internal window, 6-month
   post-rejection referral, 3-year limitation.
 - **CPD** — 1 June–31 May cycle; 6/12/18-hour bases; pro-rata formula.
 - **RE5 pass mark** — 66% (33 of 50). **RE1 pass mark** — 65% (52 of 80).
@@ -96,7 +96,7 @@ answer) can survive every structural check.
 **Before this course is represented as exam-grade preparation, a qualified
 South African FAIS compliance officer / accredited RE trainer must review:**
 
-- [ ] RE5 mock-exam bank — 325 questions + answer keys + explanations
+- [ ] RE5 mock-exam bank — 337 questions + answer keys + explanations
 - [ ] RE5 Task 4 deep-dive — 14 lessons × 5 questions
 - [ ] RE5 other-task coverage — 7 lessons × 5 questions
 - [ ] RE5 supplementary — 4 lessons × 5 questions

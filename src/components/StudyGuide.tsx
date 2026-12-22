@@ -116,12 +116,14 @@ const sections = [
       },
       {
         title: "3.5 Supervision",
-        content: `A representative who does not yet meet all fit and proper requirements (e.g., has not yet passed RE5) may render financial services only under supervision of a duly qualified person.
+        content: `A representative who does not yet meet competence requirements may render financial services only under supervision in terms of FSCA FAIS Notice 86 of 2018.
 
-• The supervisor is responsible for overseeing all services rendered
-• All advice must be reviewed by the supervisor before being given to the client
-• Records of supervision must be maintained for 5 years
-• Supervision ends when the representative meets all fit and proper requirements`
+• Class of business training: 12 months from DOFA
+• RE5: 24 months from DOFA
+• Recognised qualification: 6 years (72 months) from DOFA
+• Product-specific training must be completed before rendering services in that product, except for Category II, IIA and III
+• Honesty and integrity cannot be gained under supervision
+• The supervisor reviews services; records of supervision are kept for 5 years`
       }
     ]
   },
@@ -197,7 +199,7 @@ Both practices are prohibited under the Code of Conduct and constitute misconduc
 
 • Accessible to clients
 • Communicated to clients at or before the commencement of the relationship
-• Able to resolve complaints within 15 business days
+• Give the FSP six weeks to address the complaint before Ombud referral
 • Recorded and maintained for 5 years`
       },
       {
@@ -208,7 +210,7 @@ Both practices are prohibited under the Code of Conduct and constitute misconduc
 | Who can complain | Any client who has suffered financial loss or prejudice |
 | Prerequisites | Must first lodge with FSP; FSP has 6 weeks (reasonable opportunity) to resolve before Ombud referral is permissible |
 | Time limit | Within 3 years of becoming aware of the complaint |
-| Maximum award | R800,000 compensation to the complainant |
+| Maximum award | R3,500,000 for complaints received on or after 1 July 2024 (Rule 4(1)(e)); R800,000 applied only before that date |
 | Cost | Free to complainants |
 | Appeals | To the Financial Services Tribunal or High Court |`
       },
@@ -216,7 +218,7 @@ Both practices are prohibited under the Code of Conduct and constitute misconduc
         title: "5.3 What the Ombud Cannot Do",
         content: `• Prosecute criminal offences
 • Handle disputes purely about contract terms (not related to FAIS conduct)
-• Award damages above R800,000 (though they can refer to court)`
+• Award damages above R3,500,000 unless the complainant abandons the excess in writing or the respondent agrees in writing to the limit being exceeded`
       }
     ]
   },
@@ -493,7 +495,7 @@ Both practices are prohibited under the Code of Conduct and constitute misconduc
         content: `1. Disclosure requirements (initial and ongoing)
 2. Needs analysis and suitability of advice
 3. Record of advice — what it must contain and how long to keep it
-4. Complaints process — internal (15 business days target; 6 weeks before Ombud referral) and the FAIS Ombud (R800,000 cap)
+4. Complaints process — 6 weeks for the FSP to address the complaint, then the FAIS Ombud (R3,500,000 cap from 1 July 2024)
 5. Fit and proper requirements — all five pillars
 6. FICA — CDD, reporting obligations, tipping off
 7. Conflict of interest — disclosure and management policy
@@ -507,9 +509,9 @@ Both practices are prohibited under the Code of Conduct and constitute misconduc
 |--------|-------------------|
 | 5 years | Minimum period to keep records (FAIS) |
 | 5 years | Minimum period to keep records (FICA after relationship ends) |
-| 15 business days | Internal complaint resolution period |
+| 6 weeks | Internal window before FAIS Ombud referral |
 | 3 years | Time limit to lodge complaint with FAIS Ombud |
-| R800,000 | Maximum FAIS Ombud compensation award |
+| R3,500,000 | Maximum FAIS Ombud compensation award from 1 July 2024 (R800,000 was the historical cap) |
 | 66% | RE5 pass mark |
 | 27.5% | Maximum retirement fund contribution deduction |
 | R36,000 | Annual TFSA contribution limit |

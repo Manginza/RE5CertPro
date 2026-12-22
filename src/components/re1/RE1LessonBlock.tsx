@@ -18,6 +18,7 @@ import type {
   CognitiveLevel,
 } from "@/data/re5Task4/types";
 import type { RE1Lesson } from "@/data/re1Course";
+import { re1CriteriaForTask } from "@/data/re1Course";
 import { useClaudeAuth } from "@/ClaudeAuth";
 
 interface Props {
@@ -125,6 +126,17 @@ export const RE1LessonBlock: React.FC<Props> = ({ lesson, number, total }) => {
         <span className="font-semibold text-foreground">Reference lesson —</span>{" "}
         review the core concepts and statutory references below, then attempt
         the knowledge check sampled from the live RE1 question bank.
+      </div>
+
+      <div className="rounded-2xl border border-border bg-card/60 p-4 text-sm sm:p-6">
+        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          Official qualifying criteria
+        </p>
+        <ol className="list-decimal space-y-1.5 pl-5 leading-relaxed">
+          {re1CriteriaForTask(lesson.taskNumber).map((qc) => (
+            <li key={`${qc.taskNumber}-${qc.qc}`}>{qc.criterion}</li>
+          ))}
+        </ol>
       </div>
 
       {/* Concept + statutory references */}
