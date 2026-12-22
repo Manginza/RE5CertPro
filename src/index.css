@@ -2,101 +2,84 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here.
 All colors MUST be HSL.
 */
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --background: 213 78% 8%;
+    --foreground: 214 80% 91%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card: 214 48% 13%;
+    --card-foreground: 214 80% 91%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover: 214 48% 12%;
+    --popover-foreground: 214 80% 91%;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 42 74% 68%;
+    --primary-foreground: 40 100% 13%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 214 40% 18%;
+    --secondary-foreground: 214 80% 91%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 214 36% 16%;
+    --muted-foreground: 215 32% 72%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --accent: 214 40% 18%;
+    --accent-foreground: 42 74% 78%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 72% 58%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --border: 214 32% 24%;
+    --input: 214 32% 24%;
+    --ring: 42 74% 68%;
 
-    --radius: 0.5rem;
+    --radius: 0.75rem;
 
-    --sidebar-background: 0 0% 98%;
+    --sidebar-background: 214 48% 11%;
+    --sidebar-foreground: 214 40% 86%;
+    --sidebar-primary: 42 74% 68%;
+    --sidebar-primary-foreground: 40 100% 13%;
+    --sidebar-accent: 214 40% 18%;
+    --sidebar-accent-foreground: 214 80% 91%;
+    --sidebar-border: 214 32% 24%;
+    --sidebar-ring: 42 74% 68%;
 
-    --sidebar-foreground: 240 5.3% 26.1%;
-
-    --sidebar-primary: 240 5.9% 10%;
-
-    --sidebar-primary-foreground: 0 0% 98%;
-
-    --sidebar-accent: 240 4.8% 95.9%;
-
-    --sidebar-accent-foreground: 240 5.9% 10%;
-
-    --sidebar-border: 220 13% 91%;
-
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --nav-height: 3.5rem;
+    --bottom-nav-height: 4.25rem;
+    --cookie-offset: 0px;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --background: 213 78% 8%;
+    --foreground: 214 80% 91%;
+    --card: 214 48% 13%;
+    --card-foreground: 214 80% 91%;
+    --popover: 214 48% 12%;
+    --popover-foreground: 214 80% 91%;
+    --primary: 42 74% 68%;
+    --primary-foreground: 40 100% 13%;
+    --secondary: 214 40% 18%;
+    --secondary-foreground: 214 80% 91%;
+    --muted: 214 36% 16%;
+    --muted-foreground: 215 32% 72%;
+    --accent: 214 40% 18%;
+    --accent-foreground: 42 74% 78%;
+    --destructive: 0 72% 58%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 214 32% 24%;
+    --input: 214 32% 24%;
+    --ring: 42 74% 68%;
   }
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
+    color-scheme: dark;
+    overflow-x: clip;
   }
 
   * {
@@ -105,13 +88,30 @@ All colors MUST be HSL.
 
   body {
     @apply bg-background text-foreground antialiased min-h-screen;
+    font-family: Inter, system-ui, sans-serif;
+    overflow-x: clip;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: Montserrat, Inter, system-ui, sans-serif;
+  }
+
+  img,
+  video,
+  iframe,
+  canvas,
+  svg {
+    max-width: 100%;
   }
 
   img,
   video,
   iframe,
   canvas {
-    max-width: 100%;
     height: auto;
   }
 
@@ -121,4 +121,84 @@ All colors MUST be HSL.
   select {
     font: inherit;
   }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+
+  table {
+    max-width: 100%;
+  }
+}
+
+@layer components {
+  .app-shell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .app-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .page-wrap {
+    width: min(1120px, 100%);
+    margin-inline: auto;
+    padding: 1.25rem 1rem 2.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .page-wrap {
+      padding: 1.75rem 1.5rem 3rem;
+    }
+  }
+
+  .reading-measure {
+    max-width: 42rem;
+  }
+
+  .surface-card {
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-radius: 1rem;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+  }
+
+  .touch-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+@media (max-width: 767px) {
+  body {
+    padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom));
+  }
+
+  body.exam-focus {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+body.exam-focus .site-footer,
+body.exam-focus .mobile-bottom-nav,
+body.exam-focus .home-hero,
+body.exam-focus .adsense-slot {
+  display: none !important;
+}
+
+.adsense-slot ins.adsbygoogle[data-ad-status="unfilled"] {
+  display: none !important;
+}
+
+body.exam-focus .cookie-banner {
+  bottom: env(safe-area-inset-bottom);
+}
+
+body.exam-focus .app-main {
+  padding-bottom: 0;
 }

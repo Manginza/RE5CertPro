@@ -79,7 +79,8 @@ function TopicList() {
               background: filter === k ? "rgba(212,175,55,0.15)" : "transparent",
               border: `1px solid ${filter === k ? C.gold : C.borderSoft}`,
               color: filter === k ? C.gold : C.textDim,
-              padding: "8px 14px",
+              padding: "10px 14px",
+              minHeight: 44,
               borderRadius: 999,
               fontSize: 13,
               cursor: "pointer",
@@ -96,7 +97,7 @@ function TopicList() {
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))",
+            gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 280px), 1fr))",
             gap: 16,
           }}
         >
@@ -158,7 +159,11 @@ function TopicList() {
           ))}
           {visible.length === 0 && (
             <div style={{ color: C.textDim, padding: 40, textAlign: "center" }}>
-              Nothing here yet. Bookmark topics to build your study list.
+              {filter === "all"
+                ? "No Deeper Knowledge topics are available yet. Please check back shortly."
+                : filter === "bookmarked"
+                  ? "Nothing here yet. Bookmark topics to build your study list."
+                  : "No mastered topics yet. Mark a topic as mastered after you finish it."}
             </div>
           )}
         </div>
@@ -221,8 +226,8 @@ function TopicView({ slug }: { slug: string }) {
         }}
       >
         <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
-          <h1 style={{ color: C.gold, margin: 0, fontSize: 28, lineHeight: 1.2 }}>{topic.title}</h1>
-          <div style={{ display: "flex", gap: 8 }}>
+          <h1 style={{ color: C.gold, margin: 0, fontSize: "clamp(1.4rem, 4vw, 1.75rem)", lineHeight: 1.2 }}>{topic.title}</h1>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <PillButton
               active={isBookmarked(topic.id)}
               onClick={() => toggleBookmark(topic.id)}
@@ -387,12 +392,7 @@ function TopicView({ slug }: { slug: string }) {
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div style={{ minHeight: "100vh", background: C.bg, color: C.text, fontFamily: "system-ui, -apple-system, sans-serif" }}>
-      <div style={{ maxWidth: 1100, margin: "0 auto", padding: "32px 20px 80px" }}>
-        <nav style={{ marginBottom: 24, display: "flex", gap: 16, flexWrap: "wrap" }}>
-          <Link to="/" style={{ color: C.gold, textDecoration: "none", fontSize: 13 }}>← RE5 Practice</Link>
-          <Link to="/study-guide" style={{ color: C.textDim, textDecoration: "none", fontSize: 13 }}>Study Guide</Link>
-          <Link to="/deeper-knowledge" style={{ color: C.textDim, textDecoration: "none", fontSize: 13 }}>Deeper Knowledge</Link>
-        </nav>
+      <div style={{ maxWidth: 1100, margin: "0 auto", padding: "24px 16px 80px" }}>
         {children}
       </div>
     </div>
@@ -438,6 +438,7 @@ function Section({
           fontSize: 16,
           fontWeight: 600,
           padding: "16px 20px",
+          minHeight: 48,
           textAlign: "left",
           display: "flex",
           justifyContent: "space-between",
@@ -485,9 +486,10 @@ function PillButton({
         background: active ? `${activeColor}22` : "transparent",
         border: `1px solid ${active ? activeColor : C.borderSoft}`,
         color: active ? activeColor : C.textDim,
-        padding: "6px 12px",
+        padding: "10px 14px",
+        minHeight: 44,
         borderRadius: 999,
-        fontSize: 12,
+        fontSize: 13,
         cursor: "pointer",
         whiteSpace: "nowrap",
       }}
@@ -648,7 +650,7 @@ function SkeletonGrid() {
       style={{
         display: "grid",
         gap: 16,
-        gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))",
+        gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 280px), 1fr))",
       }}
     >
       {Array.from({ length: 6 }).map((_, i) => (

@@ -1,44 +1,41 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { RE1TopNav } from '@/components/re1/RE1TopNav';
-
 const RE1StudyGuidePage = () => {
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 font-sans">
-      <RE1TopNav />
-      <div className="max-w-4xl mx-auto space-y-12 py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-background font-sans text-foreground">
+      <div className="mx-auto max-w-4xl space-y-8 px-4 py-8 sm:space-y-12 sm:px-6 lg:px-8">
         <div className="mb-8">
-          <Link to="/re1" className="text-sm font-medium text-slate-500 hover:text-slate-800 dark:hover:text-slate-300 flex items-center gap-2">
+          <Link to="/re1" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground">
             ← Back to RE1 Dashboard
           </Link>
         </div>
 
         <div className="space-y-4">
-          <h1 className="text-3xl md:text-4xl font-extrabold text-[#1B3A6B] dark:text-white">
-            RE1 Study Guide & <span className="text-[#D4A017]">Protocols</span>
+          <h1 className="text-3xl font-extrabold text-foreground md:text-4xl">
+            RE1 Study Guide & <span className="text-primary">Protocols</span>
           </h1>
-          <p className="text-lg text-slate-600 dark:text-slate-300">
+          <p className="text-lg text-muted-foreground">
             Master the syllabus, understand the strategies, and prepare for exam day.
           </p>
         </div>
 
         {/* Exam Format Warning */}
-        <div className="bg-blue-50 dark:bg-[#1B3A6B]/20 border-l-4 border-[#1B3A6B] p-6 rounded-r-lg">
-          <h3 className="flex items-center gap-2 text-lg font-bold text-[#1B3A6B] dark:text-blue-400 mb-2">
-            ⚠️ Real Exam Format Reminder
+        <div className="rounded-r-lg border-l-4 border-primary bg-primary/10 p-5 sm:p-6">
+          <h3 className="mb-2 flex items-center gap-2 text-lg font-bold text-primary">
+            Real Exam Format Reminder
           </h3>
-          <p className="text-slate-700 dark:text-slate-300">
+          <p className="text-foreground">
             The actual RE1 exam is <strong>paper-based and closed-book</strong>, conducted at a supervised venue. No phones, notes, or reference materials are permitted. Practice here to build knowledge — the real exam requires you to recall legislation from memory.
           </p>
         </div>
 
         {/* Protocols */}
         <div className="grid md:grid-cols-2 gap-8">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 rounded-2xl shadow-sm">
-            <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-              ✏️ Bubble Sheet Protocol
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-8">
+            <h3 className="mb-4 flex items-center gap-2 text-xl font-bold text-foreground">
+              Bubble Sheet Protocol
             </h3>
-            <ul className="space-y-3 text-slate-600 dark:text-slate-300 list-disc pl-5">
+            <ul className="list-disc space-y-3 pl-5 text-muted-foreground">
               <li>Use <strong>pencil only</strong> (no ink or pens).</li>
               <li>Place a <strong>ruler under each row</strong> to prevent alignment errors.</li>
               <li>Fully shade the circle corresponding to your answer.</li>
@@ -46,14 +43,14 @@ const RE1StudyGuidePage = () => {
             </ul>
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 rounded-2xl shadow-sm">
-            <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-              🎯 Middle-Out Strategy
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-8">
+            <h3 className="mb-4 flex items-center gap-2 text-xl font-bold text-foreground">
+              Middle-Out Strategy
             </h3>
-            <p className="text-slate-600 dark:text-slate-300 mb-4">
+            <p className="mb-4 text-muted-foreground">
               Questions 19–62 in the real exam contain the hardest Level 3 (Application) and Level 4 (Analysis) questions. 
             </p>
-            <p className="text-slate-600 dark:text-slate-300">
+            <p className="text-muted-foreground">
               <strong>Strategy:</strong> Consider answering the first 18 and last 18 questions first to secure easier marks and build confidence before tackling the complex middle block.
             </p>
           </div>
@@ -61,7 +58,7 @@ const RE1StudyGuidePage = () => {
 
         {/* Task Areas */}
         <div className="space-y-6">
-          <h2 className="text-2xl font-bold text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-800 pb-4">
+          <h2 className="border-b border-border pb-4 text-2xl font-bold text-foreground">
             Core Task Areas
           </h2>
           <div className="grid sm:grid-cols-2 gap-4">
@@ -83,11 +80,11 @@ const RE1StudyGuidePage = () => {
               "Oversee client advice and needs analysis processes",
               "Understand FSP business rescue and liquidation"
             ].map((task, i) => (
-              <div key={i} className="bg-white dark:bg-slate-900 p-4 rounded-lg border border-slate-200 dark:border-slate-800 flex items-start gap-3">
-                <span className="bg-slate-100 dark:bg-slate-800 text-[#1B3A6B] dark:text-[#D4A017] font-bold px-2 py-1 rounded text-xs">
+              <div key={i} className="flex items-start gap-3 rounded-lg border border-border bg-card p-4">
+                <span className="rounded bg-muted px-2 py-1 text-xs font-bold text-primary">
                   Task {i + 1}
                 </span>
-                <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                <span className="text-sm font-medium text-foreground">
                   {task}
                 </span>
               </div>

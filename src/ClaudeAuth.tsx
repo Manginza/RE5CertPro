@@ -429,8 +429,9 @@ const AuthForm: React.FC = () => {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <Card className="w-full max-w-sm">
+      <Card className="w-full max-w-md border-border shadow-xl">
         <CardHeader>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">RE5 Certify Pro</p>
           <CardTitle>
             {mode === "signin" ? "Sign in" : "Create an account"}
           </CardTitle>
@@ -444,7 +445,7 @@ const AuthForm: React.FC = () => {
           <Button
             type="button"
             variant="outline"
-            className="w-full gap-2"
+            className="min-h-11 w-full gap-2"
             disabled={googleLoading}
             onClick={handleGoogle}
           >
@@ -521,7 +522,7 @@ const AuthForm: React.FC = () => {
             )}
           </CardContent>
           <CardFooter className="flex flex-col gap-3">
-            <Button type="submit" className="w-full" disabled={submitting}>
+            <Button type="submit" className="min-h-11 w-full" disabled={submitting}>
               {submitting
                 ? "Please wait…"
                 : mode === "signin"

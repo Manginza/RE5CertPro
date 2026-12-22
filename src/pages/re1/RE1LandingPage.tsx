@@ -1,49 +1,46 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { RE1TopNav } from '@/components/re1/RE1TopNav';
-
 const RE1LandingPage = () => {
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 font-sans">
-      <RE1TopNav />
-      <div className="max-w-4xl mx-auto space-y-12 py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-background font-sans text-foreground">
+      <div className="mx-auto max-w-4xl space-y-8 px-4 py-8 sm:space-y-12 sm:px-6 sm:py-12 lg:px-8">
         {/* Hero Section */}
         <div className="text-center space-y-6">
-          <h1 className="text-4xl md:text-5xl font-extrabold text-[#1B3A6B] dark:text-white tracking-tight">
-            RE1 Key Individual <span className="text-[#D4A017]">Exam Prep</span>
+          <h1 className="text-3xl font-extrabold tracking-tight text-foreground md:text-5xl">
+            RE1 Key Individual <span className="text-primary">Exam Prep</span>
           </h1>
-          <p className="text-lg md:text-xl text-slate-600 dark:text-slate-300 max-w-2xl mx-auto">
+          <p className="mx-auto max-w-2xl text-base text-muted-foreground md:text-xl">
             Comprehensive practice tests and mock exams designed to help FSP owners, directors, and Compliance Officers master the RE1 Regulatory Examination.
           </p>
         </div>
 
         {/* At a Glance */}
-        <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-8">
-          <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-6">Exam At a Glance</h2>
+        <div className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-8">
+          <h2 className="mb-6 text-2xl font-bold text-foreground">Exam At a Glance</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
             <div className="space-y-2">
-              <div className="text-3xl font-black text-[#1B3A6B] dark:text-[#D4A017]">80</div>
-              <div className="text-sm font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Questions</div>
+              <div className="text-3xl font-black text-primary">80</div>
+              <div className="text-sm font-medium uppercase tracking-wider text-muted-foreground">Questions</div>
             </div>
             <div className="space-y-2">
-              <div className="text-3xl font-black text-[#1B3A6B] dark:text-[#D4A017]">150m</div>
-              <div className="text-sm font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Duration</div>
+              <div className="text-3xl font-black text-primary">150m</div>
+              <div className="text-sm font-medium uppercase tracking-wider text-muted-foreground">Duration</div>
             </div>
             <div className="space-y-2">
-              <div className="text-3xl font-black text-[#1B3A6B] dark:text-[#D4A017]">65%</div>
-              <div className="text-sm font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Pass Mark</div>
+              <div className="text-3xl font-black text-primary">65%</div>
+              <div className="text-sm font-medium uppercase tracking-wider text-muted-foreground">Pass Mark</div>
             </div>
             <div className="space-y-2">
-              <div className="text-3xl font-black text-[#1B3A6B] dark:text-[#D4A017]">R1,300</div>
-              <div className="text-sm font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Exam Fee</div>
+              <div className="text-3xl font-black text-primary">R1,300</div>
+              <div className="text-sm font-medium uppercase tracking-wider text-muted-foreground">Exam Fee</div>
             </div>
           </div>
         </div>
 
         {/* Cognitive Levels Breakdown */}
         <div className="grid md:grid-cols-2 gap-8">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-8">
-            <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-6">Cognitive Complexity</h3>
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-8">
+            <h3 className="mb-6 text-xl font-bold text-foreground">Cognitive Complexity</h3>
             <ul className="space-y-4">
               <li className="flex justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-3">
                 <span className="flex items-center gap-2">
@@ -84,22 +81,22 @@ const RE1LandingPage = () => {
         </div>
 
         {/* CTA Buttons */}
-        <div className="flex flex-col sm:flex-row gap-4 justify-center pt-8 border-t border-slate-200 dark:border-slate-800">
+        <div className="flex flex-col justify-center gap-3 border-t border-border pt-8 sm:flex-row sm:gap-4">
           <Link
             to="/re1/course"
-            className="px-8 py-4 bg-[#D4A017] text-[#412d00] rounded-xl font-bold text-center hover:bg-[#D4A017]/90 transition-all shadow-sm shadow-[#D4A017]/20"
+            className="flex min-h-12 items-center justify-center rounded-xl bg-primary px-6 py-4 text-center font-bold text-primary-foreground"
           >
-            📘 16-Task Course Lessons
+            16-Task Course Lessons
           </Link>
           <Link
             to="/re1/practice"
-            className="px-8 py-4 bg-white dark:bg-slate-900 border-2 border-[#1B3A6B] dark:border-slate-700 text-[#1B3A6B] dark:text-white rounded-xl font-bold text-center hover:bg-slate-50 dark:hover:bg-slate-800 transition-all shadow-sm"
+            className="flex min-h-12 items-center justify-center rounded-xl border-2 border-primary px-6 py-4 text-center font-bold text-primary"
           >
             Start Topic Practice
           </Link>
           <Link
             to="/re1/mock-exam"
-            className="px-8 py-4 bg-[#1B3A6B] text-white rounded-xl font-bold text-center hover:bg-[#1B3A6B]/90 transition-all shadow-sm shadow-[#1B3A6B]/20"
+            className="flex min-h-12 items-center justify-center rounded-xl bg-secondary px-6 py-4 text-center font-bold text-secondary-foreground"
           >
             Take 150m Mock Exam
           </Link>

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowLeft, GraduationCap, Sparkles } from "lucide-react";
+import { GraduationCap, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LessonBlock } from "@/components/course/LessonBlock";
@@ -20,9 +20,7 @@ const CoursePage = () => {
     re5SupplementaryLessons.length;
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <SiteHeader />
-
-      <main className="mx-auto max-w-4xl px-4 pb-24 pt-10 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-4xl px-4 pb-24 pt-8 sm:px-6 lg:px-8">
         {/* ── Page intro ────────────────────────────────────────────────── */}
         <section className="mb-10 space-y-4">
           <Badge variant="secondary" className="text-xs">
@@ -41,8 +39,8 @@ const CoursePage = () => {
             across Knowledge, Comprehension, Application and Analysis levels —
             modelled on the structure of the live RE5 examination.
           </p>
-          <div className="rounded-xl border border-amber-500/40 bg-amber-500/5 p-4 text-xs leading-relaxed text-amber-100">
-            <strong className="font-semibold">Study material — not a substitute for the live exam.</strong>{" "}
+          <div className="rounded-xl border border-amber-400/40 bg-amber-400/10 p-4 text-sm leading-relaxed text-amber-50">
+            <strong className="font-semibold text-amber-200">Study material — not a substitute for the live exam.</strong>{" "}
             Quiz content is drafted from the General Code of Conduct and Board
             Notices and is pending compliance-officer review. Use it as practice,
             not as a definitive answer key.
@@ -57,7 +55,7 @@ const CoursePage = () => {
           <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             Jump to a lesson
           </p>
-          <ol className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+          <ol className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {[
               ...re5Task4Lessons,
               ...re5OtherTaskLessons,
@@ -66,12 +64,12 @@ const CoursePage = () => {
               <li key={l.id}>
                 <a
                   href={`#lesson-${l.order}`}
-                  className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs transition hover:border-primary hover:bg-accent/40"
+                  className="flex min-h-11 items-start gap-2 rounded-lg border border-border bg-card px-3 py-2.5 text-sm transition hover:border-primary hover:bg-accent/40"
                 >
                   <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[10px] font-semibold text-primary">
                     {idx + 1}
                   </span>
-                  <span className="truncate">
+                  <span className="leading-snug">
                     {l.title.replace(
                       /^(QC\d+|Supp[-\w]*|Task\s+\d+)\s*[—-]\s*/,
                       "",
@@ -184,21 +182,5 @@ const CoursePage = () => {
     </div>
   );
 };
-
-const SiteHeader = () => (
-  <header className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur">
-    <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-      <Link
-        to="/"
-        className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="h-4 w-4" /> Back to home
-      </Link>
-      <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-        RE5 Pro · Task 4 Course
-      </span>
-    </div>
-  </header>
-);
 
 export default CoursePage;

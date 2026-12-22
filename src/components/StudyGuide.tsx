@@ -669,10 +669,10 @@ export default function StudyGuide() {
 
   return (
     <div style={{ minHeight: "100vh", background: "linear-gradient(180deg, #0a0a1a 0%, #0d0d2b 50%, #0a0a1a 100%)", color: "#e8e0d0", fontFamily: "'Segoe UI', system-ui, sans-serif" }}>
-      <div style={{ maxWidth: 900, margin: "0 auto", padding: "20px 16px 60px" }}>
+      <div style={{ maxWidth: 760, margin: "0 auto", padding: "20px 16px 80px" }}>
         {/* Header */}
         <div style={{ textAlign: "center", marginBottom: 32 }}>
-          <Link to="/" style={{ display: "inline-flex", alignItems: "center", gap: 8, color: "#9090b0", textDecoration: "none", fontSize: 14, marginBottom: 16 }}>
+          <Link to="/" style={{ display: "inline-flex", alignItems: "center", gap: 8, minHeight: 44, color: "#c0c0d0", textDecoration: "none", fontSize: 14, marginBottom: 16 }}>
             ← Back to Practice Exam
           </Link>
           <h1 style={{ fontSize: 28, fontWeight: 700, margin: "8px 0 4px", background: "linear-gradient(135deg, #d4af37, #f5d76e)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
@@ -686,7 +686,7 @@ export default function StudyGuide() {
           <button
             onClick={() => setShowGlossary(false)}
             style={{
-              flex: 1, padding: "12px 16px", borderRadius: 10, border: "none", cursor: "pointer", fontSize: 14, fontWeight: 600,
+              flex: 1, padding: "12px 16px", minHeight: 48, borderRadius: 10, border: "none", cursor: "pointer", fontSize: 14, fontWeight: 600,
               background: !showGlossary ? "linear-gradient(135deg, #d4af37, #b8860b)" : "rgba(255,255,255,0.05)",
               color: !showGlossary ? "#0a0a1a" : "#9090b0"
             }}
@@ -696,7 +696,7 @@ export default function StudyGuide() {
           <button
             onClick={() => setShowGlossary(true)}
             style={{
-              flex: 1, padding: "12px 16px", borderRadius: 10, border: "none", cursor: "pointer", fontSize: 14, fontWeight: 600,
+              flex: 1, padding: "12px 16px", minHeight: 48, borderRadius: 10, border: "none", cursor: "pointer", fontSize: 14, fontWeight: 600,
               background: showGlossary ? "linear-gradient(135deg, #d4af37, #b8860b)" : "rgba(255,255,255,0.05)",
               color: showGlossary ? "#0a0a1a" : "#9090b0"
             }}
@@ -708,15 +708,15 @@ export default function StudyGuide() {
         {!showGlossary ? (
           <>
             {/* Section nav */}
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))", gap: 8, marginBottom: 24 }}>
+            <div style={{ display: "flex", gap: 8, marginBottom: 24, overflowX: "auto", paddingBottom: 4 }}>
               {sections.map((s, i) => (
                 <button
                   key={s.id}
                   onClick={() => setActiveSection(i)}
                   style={{
-                    padding: "10px 12px", borderRadius: 8, border: activeSection === i ? "1px solid #d4af37" : "1px solid rgba(255,255,255,0.08)",
+                    padding: "10px 12px", minHeight: 44, minWidth: 148, flex: "0 0 auto", borderRadius: 8, border: activeSection === i ? "1px solid #d4af37" : "1px solid rgba(255,255,255,0.08)",
                     background: activeSection === i ? "rgba(212,175,55,0.15)" : "rgba(255,255,255,0.03)",
-                    color: activeSection === i ? "#d4af37" : "#9090b0",
+                    color: activeSection === i ? "#d4af37" : "#c0c0d0",
                     cursor: "pointer", fontSize: 13, textAlign: "left", lineHeight: 1.3, transition: "all 0.2s"
                   }}
                 >
@@ -743,13 +743,13 @@ export default function StudyGuide() {
             </div>
 
             {/* Section nav buttons */}
-            <div style={{ display: "flex", justifyContent: "space-between", marginTop: 24 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 12, marginTop: 24 }}>
               <button
                 onClick={() => setActiveSection(Math.max(0, activeSection - 1))}
                 disabled={activeSection === 0}
                 style={{
-                  padding: "10px 20px", borderRadius: 8, border: "1px solid rgba(212,175,55,0.3)",
-                  background: "rgba(212,175,55,0.1)", color: activeSection === 0 ? "#404060" : "#d4af37",
+                  padding: "12px 20px", minHeight: 48, borderRadius: 8, border: "1px solid rgba(212,175,55,0.3)",
+                  background: "rgba(212,175,55,0.1)", color: activeSection === 0 ? "#6b7280" : "#d4af37",
                   cursor: activeSection === 0 ? "default" : "pointer", fontSize: 14
                 }}
               >
@@ -759,9 +759,9 @@ export default function StudyGuide() {
                 onClick={() => setActiveSection(Math.min(sections.length - 1, activeSection + 1))}
                 disabled={activeSection === sections.length - 1}
                 style={{
-                  padding: "10px 20px", borderRadius: 8, border: "none",
+                  padding: "12px 20px", minHeight: 48, borderRadius: 8, border: "none",
                   background: activeSection === sections.length - 1 ? "rgba(255,255,255,0.05)" : "linear-gradient(135deg, #d4af37, #b8860b)",
-                  color: activeSection === sections.length - 1 ? "#404060" : "#0a0a1a",
+                  color: activeSection === sections.length - 1 ? "#6b7280" : "#0a0a1a",
                   cursor: activeSection === sections.length - 1 ? "default" : "pointer", fontSize: 14, fontWeight: 600
                 }}
               >

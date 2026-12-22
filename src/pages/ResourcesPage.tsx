@@ -165,7 +165,7 @@ const BadgePill = ({ badge }: { badge: Badge }) => {
 };
 
 const ResourceCard = ({ r, hideButton = false }: { r: Resource; hideButton?: boolean }) => (
-  <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex flex-col gap-3 hover:shadow-md transition-shadow">
+  <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5 transition-shadow hover:shadow-md">
     <div className="flex items-start justify-between gap-2 flex-wrap">
       <div className="flex items-center gap-2 flex-wrap">
         <BadgePill badge={r.badge} />
@@ -174,7 +174,7 @@ const ResourceCard = ({ r, hideButton = false }: { r: Resource; hideButton?: boo
       </div>
       <span className="text-[10px] text-slate-400">Verified {r.lastVerified}</span>
     </div>
-    <h3 className="text-[15px] font-semibold text-slate-900 dark:text-white leading-snug">{r.title}</h3>
+    <h3 className="text-[15px] font-semibold leading-snug text-foreground">{r.title}</h3>
     <p className="text-[13px] text-slate-600 dark:text-slate-400 leading-relaxed flex-1">{r.description}</p>
     {!hideButton && r.badge !== 'paid' && (
       <a
@@ -273,28 +273,17 @@ const ResourcesPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 font-sans">
-      {/* ── Top nav ── */}
-      <nav className="sticky top-0 z-50 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <Link to="/" className="flex items-center gap-2 shrink-0">
-            <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#D4A017] to-[#b8860b] text-white flex items-center justify-center font-extrabold">R</span>
-            <span className="font-extrabold text-[#1B3A6B] dark:text-white tracking-tight">RE5 Certify Pro</span>
-            <span className="hidden sm:inline text-xs font-bold text-[#D4A017] border border-[#D4A017]/40 rounded px-1.5 py-0.5">+ RE1</span>
-          </Link>
-          <div className="flex items-center gap-1 overflow-x-auto">
-            {TABS.map(t => (
-              <button key={t.id} onClick={() => scrollTo(t.id)}
-                className="whitespace-nowrap text-sm font-semibold rounded-lg px-3 py-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-                {t.label}
-              </button>
-            ))}
-            <Link to="/" className="ml-2 whitespace-nowrap text-sm font-semibold rounded-lg px-3 py-2 bg-[#1B3A6B] text-white hover:bg-[#1B3A6B]/90 transition-colors">
-              ← Platform
-            </Link>
-          </div>
+    <div className="min-h-screen bg-background text-foreground font-sans">
+      <div className="border-b border-border bg-card/60">
+        <div className="mx-auto flex max-w-6xl flex-wrap gap-2 px-4 py-3 sm:px-6">
+          {TABS.map(t => (
+            <button key={t.id} onClick={() => scrollTo(t.id)}
+              className="min-h-11 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-muted-foreground hover:bg-accent hover:text-foreground transition-colors">
+              {t.label}
+            </button>
+          ))}
         </div>
-      </nav>
+      </div>
 
       {/* ── Hero ── */}
       <div className="bg-gradient-to-br from-[#1B3A6B] to-[#0d2247] text-white py-20 px-4">
@@ -343,14 +332,14 @@ const ResourcesPage = () => {
       </div>
 
       {/* ── Search & Filter bar ── */}
-      <div className="sticky top-16 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 py-3">
+      <div className="sticky top-14 z-40 border-b border-border bg-background/95 py-3 backdrop-blur sm:top-16">
         <div className="max-w-5xl mx-auto px-4 flex flex-wrap gap-3 items-center">
           <input
             type="search"
             value={search}
             onChange={e => setSearch(e.target.value)}
             placeholder="Search resources…"
-            className="flex-1 min-w-[180px] px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-[#1B3A6B]/30"
+            className="min-h-11 min-w-[180px] flex-1 rounded-lg border border-border bg-card px-4 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
           />
           <div className="flex gap-1.5">
             {(['all','RE5','RE1'] as FilterTrack[]).map(t => (

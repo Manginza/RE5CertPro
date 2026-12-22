@@ -42,7 +42,9 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
+          <div className="app-shell">
           <MainNav />
+          <div className="app-main">
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/course" element={<CoursePage />} />
@@ -71,8 +73,10 @@ const App = () => (
 
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </div>
           <Footer />
           <CookieConsent />
+          </div>
         </BrowserRouter>
       </TooltipProvider>
     </QueryClientProvider>
