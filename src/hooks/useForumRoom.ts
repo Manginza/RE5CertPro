@@ -1,13 +1,23 @@
 import { useState, useEffect, useCallback } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import {
+  collection,
+  doc,
+  getDocs,
+  limit,
+  query,
+  setDoc,
+  where,
+} from 'firebase/firestore';
+import { auth, db } from '@/integrations/firebase/client';
 
 /**
- * useForumRoom — loads the day-anchored "Today's Room" from the forum_* tables.
+ * useForumRoom — loads the day-anchored "Today's Room" from the forum_* Firestore
+ * collections.
  *
- * Returns `posts: null` whenever the room can't be loaded (tables not yet
- * applied, empty thread, or error) so the caller falls back to its own demo
- * data. Once supabase/migrations/forum_schema.sql is applied and a daily thread
- * + posts exist, the same page renders live with no further changes.
+ * Returns `posts: null` whenever the room can't be loaded (collections empty,
+ * no daily thread, or error) so the caller falls back to its own demo data.
+ * Once a daily thread + posts exist in Firestore, the same page renders live
+ * with no further changes.
  *
  * Provisional bits (documented so they aren't mistaken for final):
  *  - Author display name needs a join to user_profiles; until then we show a
@@ -64,30 +74,35 @@ export function useForumRoom(track: string, day: number): UseForumRoom {
       setSource('loading');
       setError(null);
       try {
-        const { data: thread, error: tErr } = await supabase
-          .from('forum_threads')
-          .select('id')
-          .eq('track', track)
-          .eq('day', day)
-          .eq('type', 'daily')
-          .limit(1)
-          .maybeSingle();
-
-        if (tErr) throw tErr;
+        const threadSnap = await getDocs(
+          query(
+            collection(db, 'forum_threads'),
+            where('track', '==', track),
+            where('day', '==', day),
+            where('type', '==', 'daily'),
+            limit(1),
+          ),
+        );
+        const thread = threadSnap.docs[0];
         if (!thread) {
           if (!cancelled) { setPosts(null); setSource('demo'); }
           return;
         }
 
-        const { data: rows, error: pErr } = await supabase
-          .from('forum_posts')
-          .select('*')
-          .eq('thread_id', thread.id)
-          .eq('is_hidden', false)
-          .order('created_at', { ascending: true });
+        // Equality on thread_id, then filter is_hidden + sort client-side to
+        // avoid a composite index.
+        const postsSnap = await getDocs(
+          query(
+            collection(db, 'forum_posts'),
+            where('thread_id', '==', thread.id),
+          ),
+        );
+        const rows = postsSnap.docs
+          .map(d => ({ id: d.id, ...(d.data() as any) }))
+          .filter(r => r.is_hidden !== true)
+          .sort((a, b) => String(a.created_at ?? '').localeCompare(String(b.created_at ?? '')));
 
-        if (pErr) throw pErr;
-        if (!rows || rows.length === 0) {
+        if (rows.length === 0) {
           if (!cancelled) { setPosts(null); setSource('demo'); }
           return;
         }
@@ -136,16 +151,14 @@ export function useForumRoom(track: string, day: number): UseForumRoom {
   const checkIn = useCallback(
     async (confidence?: 'low' | 'med' | 'high') => {
       try {
-        const { data } = await supabase.auth.getUser();
-        const userId = data.user?.id;
+        const userId = auth.currentUser?.uid;
         if (!userId) return false;
-        const { error: e } = await supabase
-          .from('forum_check_ins')
-          .upsert(
-            { user_id: userId, track, day, confidence: confidence ?? null },
-            { onConflict: 'user_id,track,day' }
-          );
-        return !e;
+        // Doc id = `${userId}_${track}_${day}` → one check-in per user per day.
+        await setDoc(
+          doc(db, 'forum_check_ins', `${userId}_${track}_${day}`),
+          { user_id: userId, track, day, confidence: confidence ?? null },
+        );
+        return true;
       } catch {
         return false;
       }
@@ -155,13 +168,14 @@ export function useForumRoom(track: string, day: number): UseForumRoom {
 
   const upvote = useCallback(async (postId: string) => {
     try {
-      const { data } = await supabase.auth.getUser();
-      const userId = data.user?.id;
+      const userId = auth.currentUser?.uid;
       if (!userId) return false;
-      const { error: e } = await supabase
-        .from('forum_post_votes')
-        .upsert({ post_id: postId, user_id: userId, value: 1 }, { onConflict: 'post_id,user_id' });
-      return !e;
+      // Doc id = `${postId}_${userId}` → one vote per user per post.
+      await setDoc(
+        doc(db, 'forum_post_votes', `${postId}_${userId}`),
+        { post_id: postId, user_id: userId, value: 1 },
+      );
+      return true;
     } catch {
       return false;
     }

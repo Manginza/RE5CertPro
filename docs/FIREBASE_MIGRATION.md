@@ -99,7 +99,13 @@ Plus `storage.rules` if any uploads are added later.
    filter-client-side (no composite indexes). Builds + type-checks clean; pages
    render (empty until the bank is seeded in Phase 5). Email-link invite needs
    **Email link sign-in** enabled in the console.
-4. **Forum** — the 11 forum tables + moderator rules (hardest; do last).
+4. **Forum** ✅ — `useForumGroups` (`forum_groups`, `forum_group_members` doc id
+   `{groupId}_{userId}`) and `useForumRoom` (`forum_threads`, `forum_posts`,
+   `forum_check_ins` id `{uid}_{track}_{day}`, `forum_post_votes` id `{postId}_{uid}`)
+   on Firestore. Equality-only queries + client-side filter/sort (no composite
+   indexes); best-effort writes keep the demo fallback. **No app file imports
+   Supabase anymore** — only the orphaned `integrations/supabase/client.ts` + its
+   `types.ts` remain (removed in Phase 5). Builds + type-checks clean.
 5. **Rules + data import + verify**, then cut the live site over (env + deploy).
 
 ## One-time Firebase console steps (owner, can't be done from code)

@@ -1,16 +1,26 @@
 import { useState, useEffect, useCallback } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import {
+  addDoc,
+  collection,
+  deleteDoc,
+  doc,
+  getDocs,
+  query,
+  setDoc,
+  where,
+} from 'firebase/firestore';
+import { auth, db } from '@/integrations/firebase/client';
 
 /**
  * useForumGroups — member-created sub-forums (study groups), track-scoped.
  *
  * Groups let members spin up their own forums, e.g. regional crews ("Soweto",
- * "Pretoria") or topic groups ("FICA deep-dive"). Backed by forum_groups /
- * forum_group_members (supabase/migrations/forum_groups.sql); falls back to a
- * demo set until those tables are applied.
+ * "Pretoria") or topic groups ("FICA deep-dive"). Backed by Firestore
+ * collections forum_groups / forum_group_members; falls back to a demo set until
+ * those collections hold data.
  *
  * createGroup / toggleJoin do best-effort DB writes (no-op gracefully when the
- * tables or auth aren't available); the caller does optimistic local updates.
+ * collections or auth aren't available); the caller does optimistic local updates.
  */
 
 export type GroupKind = 'region' | 'topic' | 'general';
@@ -51,14 +61,14 @@ export function useForumGroups(track: string) {
     const load = async () => {
       setSource('loading');
       try {
-        const { data, error } = await supabase
-          .from('forum_groups')
-          .select('*')
-          .or(`track_scope.eq.${track},track_scope.eq.both`)
-          .order('created_at', { ascending: true });
-
-        if (error) throw error;
-        if (!data || data.length === 0) {
+        const snap = await getDocs(
+          query(
+            collection(db, 'forum_groups'),
+            where('track_scope', 'in', [track, 'both']),
+          ),
+        );
+        const rows = snap.docs.map(d => ({ id: d.id, ...(d.data() as any) }));
+        if (rows.length === 0) {
           if (!cancelled) {
             setGroups(DEMO_GROUPS.filter(g => inScope(g.scope, track)));
             setSource('demo');
@@ -66,7 +76,10 @@ export function useForumGroups(track: string) {
           return;
         }
 
-        const mapped: ForumGroup[] = data.map(g => ({
+        // Order by created_at ascending (client-side; avoids a composite index).
+        rows.sort((a, b) => String(a.created_at ?? '').localeCompare(String(b.created_at ?? '')));
+
+        const mapped: ForumGroup[] = rows.map(g => ({
           id: g.id,
           name: g.name,
           slug: g.slug,
@@ -93,16 +106,16 @@ export function useForumGroups(track: string) {
     async (input: { name: string; kind: GroupKind; scope: TrackScope; description?: string }) => {
       const slug = slugify(input.name) || `group-${Date.now()}`;
       try {
-        const { data: auth } = await supabase.auth.getUser();
-        const userId = auth.user?.id;
+        const userId = auth.currentUser?.uid;
         if (userId) {
-          await supabase.from('forum_groups').insert({
+          await addDoc(collection(db, 'forum_groups'), {
             name: input.name,
             slug,
             description: input.description ?? null,
             kind: input.kind,
             track_scope: input.scope,
             created_by: userId,
+            created_at: new Date().toISOString(),
           });
         }
       } catch {
@@ -115,16 +128,14 @@ export function useForumGroups(track: string) {
 
   const toggleJoin = useCallback(async (groupId: string, join: boolean) => {
     try {
-      const { data: auth } = await supabase.auth.getUser();
-      const userId = auth.user?.id;
+      const userId = auth.currentUser?.uid;
       if (!userId) return false;
+      // Membership doc id = `${groupId}_${userId}` so join/leave is idempotent.
+      const ref = doc(db, 'forum_group_members', `${groupId}_${userId}`);
       if (join) {
-        await supabase.from('forum_group_members').upsert(
-          { group_id: groupId, user_id: userId },
-          { onConflict: 'group_id,user_id' }
-        );
+        await setDoc(ref, { group_id: groupId, user_id: userId });
       } else {
-        await supabase.from('forum_group_members').delete().eq('group_id', groupId).eq('user_id', userId);
+        await deleteDoc(ref);
       }
       return true;
     } catch {
