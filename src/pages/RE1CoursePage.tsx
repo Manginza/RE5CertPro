@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowLeft, GraduationCap, BookOpen } from "lucide-react";
+import { GraduationCap, BookOpen } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { RE1LessonBlock } from "@/components/re1/RE1LessonBlock";
@@ -17,9 +17,7 @@ import { re1Lessons } from "@/data/re1Course";
 const RE1CoursePage = () => {
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <SiteHeader />
-
-      <main className="mx-auto max-w-4xl px-4 pb-24 pt-10 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-4xl px-4 pb-24 pt-8 sm:px-6 lg:px-8">
         <section className="mb-10 space-y-4">
           <Badge variant="secondary" className="text-xs">
             RE1 · 16-Task Coverage · Key Individual
@@ -108,21 +106,5 @@ const RE1CoursePage = () => {
     </div>
   );
 };
-
-const SiteHeader = () => (
-  <header className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur">
-    <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-      <Link
-        to="/re1"
-        className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="h-4 w-4" /> Back to RE1
-      </Link>
-      <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-        RE5 Pro · RE1 Course
-      </span>
-    </div>
-  </header>
-);
 
 export default RE1CoursePage;

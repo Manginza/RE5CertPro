@@ -4,7 +4,6 @@ import { doc, getDoc } from 'firebase/firestore';
 import { db } from '@/integrations/firebase/client';
 import { RE1ResultsSummary } from '@/components/re1/RE1ResultsSummary';
 import { RE1QuestionCard } from '@/components/re1/RE1QuestionCard';
-import { RE1TopNav } from '@/components/re1/RE1TopNav';
 import { RE1UserSession, RE1Question } from '@/types/re1';
 
 const RE1ResultsPage = () => {
@@ -87,19 +86,18 @@ const RE1ResultsPage = () => {
     loadResults();
   }, [sessionId, isLocal]);
 
-  if (loading) return <div className="p-12 text-center text-xl text-[#1B3A6B] font-bold">Loading results...</div>;
-  if (error || !session) return <div className="p-12 text-center text-red-500 font-bold">Error loading results: {error}</div>;
+  if (loading) return <div className="p-12 text-center text-xl font-bold text-foreground">Loading results...</div>;
+  if (error || !session) return <div className="p-12 text-center font-bold text-rose-400">Error loading results: {error}</div>;
 
   const displayQuestions = showIncorrectOnly 
     ? questions.filter(q => session.answers[q.id] !== q.correct_answer)
     : questions;
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
-      <RE1TopNav />
-      <div className="max-w-4xl mx-auto space-y-12 py-12 px-4 sm:px-6">
+    <div className="min-h-screen bg-background text-foreground">
+      <div className="mx-auto max-w-4xl space-y-8 px-4 py-8 sm:space-y-12 sm:px-6">
         <div className="mb-4">
-          <Link to="/re1" className="text-sm font-medium text-slate-500 hover:text-slate-800 flex items-center gap-2">
+          <Link to="/re1" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground">
             ← Back to RE1 Dashboard
           </Link>
         </div>
@@ -113,16 +111,16 @@ const RE1ResultsPage = () => {
         />
 
         <div className="pt-8 border-t border-slate-200 dark:border-slate-800">
-          <div className="flex justify-between items-center mb-8">
-            <h3 className="text-2xl font-bold text-slate-900 dark:text-white">Question Review</h3>
-            <label className="flex items-center gap-2 cursor-pointer bg-white dark:bg-slate-900 px-4 py-2 rounded-lg border shadow-sm">
+          <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <h3 className="text-2xl font-bold text-foreground">Question Review</h3>
+            <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 shadow-sm">
               <input 
                 type="checkbox" 
                 checked={showIncorrectOnly}
                 onChange={() => setShowIncorrectOnly(!showIncorrectOnly)}
-                className="rounded border-slate-300 text-[#DC2626] focus:ring-[#DC2626]"
+                className="rounded border-border"
               />
-              <span className="text-sm font-medium text-slate-700 dark:text-slate-300">Show Incorrect Only</span>
+              <span className="text-sm font-medium">Show Incorrect Only</span>
             </label>
           </div>
 

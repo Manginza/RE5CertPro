@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 import {
-  ArrowLeft,
   Loader2,
   ShieldOff,
   ShieldCheck,
@@ -72,8 +71,7 @@ const AdminPage = () => {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <SiteHeader />
-      <main className="mx-auto max-w-5xl px-4 pb-24 pt-10 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-5xl px-4 pb-24 pt-8 sm:px-6 lg:px-8">
         <section className="mb-8 space-y-2">
           <Badge variant="secondary" className="text-xs">
             Admin · {user?.email}
@@ -449,18 +447,3 @@ const UserTable: React.FC<{
 /*  Header                                                                     */
 /* -------------------------------------------------------------------------- */
 
-const SiteHeader = () => (
-  <header className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur">
-    <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-      <Link
-        to="/"
-        className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="h-4 w-4" /> Back to home
-      </Link>
-      <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-        RE5 Pro · Admin
-      </span>
-    </div>
-  </header>
-);

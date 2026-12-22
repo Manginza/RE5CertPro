@@ -44,15 +44,15 @@ export const RE1Timer: React.FC<Props> = ({ totalSeconds, onExpire, storageKey }
     return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
   };
 
-  let colorClass = "text-slate-700 dark:text-slate-200";
+  let colorClass = "text-foreground";
   if (timeLeft < 600) { // < 10 mins
-    colorClass = "text-[#DC2626] font-bold animate-pulse";
+    colorClass = "text-rose-400 font-bold animate-pulse";
   } else if (timeLeft < 1800) { // < 30 mins
-    colorClass = "text-[#F59E0B] font-bold";
+    colorClass = "text-amber-300 font-bold";
   }
 
   return (
-    <div className={`font-mono text-xl ${colorClass} bg-white dark:bg-slate-900 px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-800 shadow-sm`}>
+    <div className={`rounded-lg border border-border bg-background px-3 py-2 font-mono text-base sm:text-xl ${colorClass}`}>
       {formatTime(timeLeft)}
     </div>
   );

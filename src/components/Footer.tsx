@@ -1,91 +1,61 @@
 import { Link } from "react-router-dom";
 import { Shield } from "lucide-react";
 
+const practiceLinks = [
+  ["RE5 Practice Exam", "/"],
+  ["RE1 Practice Exam", "/re1"],
+  ["RE5 Study Guide", "/study-guide"],
+  ["RE5 Task 4 Course", "/course"],
+  ["CPD Calculator", "/cpd-calculator"],
+] as const;
+
+const resourceLinks = [
+  ["Resource Library", "/resources"],
+  ["Community Forum", "/community"],
+  ["Blog & Articles", "/blog"],
+] as const;
+
+const companyLinks = [
+  ["About", "/about"],
+  ["Contact", "/contact"],
+  ["Privacy Policy", "/privacy"],
+  ["Terms of Service", "/terms"],
+  ["Cookie Policy", "/cookie-policy"],
+] as const;
+
 export const Footer: React.FC = () => (
-  <footer style={{ background: "#020d1c", borderTop: "1px solid #1e3a5f", padding: "48px 24px 28px", fontFamily: "'Inter', system-ui, sans-serif", marginTop: 40 }}>
-    <div style={{ maxWidth: 1100, margin: "0 auto" }}>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 40, justifyContent: "space-between", marginBottom: 40 }}>
-        {/* Brand */}
-        <div style={{ minWidth: 220, maxWidth: 300 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
-            <div style={{ width: 32, height: 32, borderRadius: 8, background: "linear-gradient(135deg, #e9c176, #dab36a)", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, color: "#412d00", fontSize: 16 }}>R</div>
-            <span style={{ fontWeight: 700, color: "#e9c176", fontSize: 17 }}>RE5 Certify Pro</span>
+  <footer className="site-footer mt-10 border-t border-border bg-[#020d1c] px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-6xl">
+      <div className="mb-8 flex flex-col gap-8 md:flex-row md:justify-between">
+        <div className="max-w-sm">
+          <div className="mb-3 flex items-center gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-amber-300 to-amber-500 text-sm font-bold text-[#412d00]">
+              R
+            </div>
+            <span className="text-base font-bold text-amber-200">RE5 Certify Pro</span>
           </div>
-          <p style={{ color: "#4a6080", fontSize: 13, lineHeight: 1.65, margin: "0 0 16px" }}>
+          <p className="mb-3 text-sm leading-relaxed text-slate-300">
             Free exam preparation for the FSCA RE5 Representatives Examination and RE1 Key Individuals Examination. Covering all 8 FAIS tasks.
           </p>
-          <p style={{ color: "#4a6080", fontSize: 12, margin: 0 }}>Not affiliated with the FSCA.</p>
+          <p className="text-xs text-slate-400">Not affiliated with the FSCA.</p>
         </div>
 
-        {/* Links */}
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 40 }}>
-          <div>
-            <div style={{ color: "#9fb4d6", fontWeight: 600, fontSize: 13, marginBottom: 14, letterSpacing: 0.5 }}>Practice</div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              {[
-                ["RE5 Practice Exam", "/"],
-                ["RE1 Practice Exam", "/re1"],
-                ["RE5 Study Guide", "/study-guide"],
-                ["RE5 Task 4 Course", "/course"],
-                ["CPD Calculator", "/cpd-calculator"],
-              ].map(([label, to]) => (
-                <Link key={to} to={to} style={{ color: "#4a6080", textDecoration: "none", fontSize: 13, transition: "color 0.15s" }}
-                  onMouseEnter={e => (e.currentTarget.style.color = "#9fb4d6")}
-                  onMouseLeave={e => (e.currentTarget.style.color = "#4a6080")}
-                >{label}</Link>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <div style={{ color: "#9fb4d6", fontWeight: 600, fontSize: 13, marginBottom: 14, letterSpacing: 0.5 }}>Resources</div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              {[
-                ["Resource Library", "/resources"],
-                ["Community Forum", "/community"],
-                ["Blog & Articles", "/blog"],
-              ].map(([label, to]) => (
-                <Link key={to} to={to} style={{ color: "#4a6080", textDecoration: "none", fontSize: 13 }}
-                  onMouseEnter={e => (e.currentTarget.style.color = "#9fb4d6")}
-                  onMouseLeave={e => (e.currentTarget.style.color = "#4a6080")}
-                >{label}</Link>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <div style={{ color: "#9fb4d6", fontWeight: 600, fontSize: 13, marginBottom: 14, letterSpacing: 0.5 }}>Company</div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              {[
-                ["About", "/about"],
-                ["Contact", "/contact"],
-                ["Privacy Policy", "/privacy"],
-                ["Terms of Service", "/terms"],
-                ["Cookie Policy", "/cookie-policy"],
-              ].map(([label, to]) => (
-                <Link key={to} to={to} style={{ color: "#4a6080", textDecoration: "none", fontSize: 13 }}
-                  onMouseEnter={e => (e.currentTarget.style.color = "#9fb4d6")}
-                  onMouseLeave={e => (e.currentTarget.style.color = "#4a6080")}
-                >{label}</Link>
-              ))}
-            </div>
-          </div>
+        <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+          <FooterColumn title="Practice" links={practiceLinks} />
+          <FooterColumn title="Resources" links={resourceLinks} />
+          <FooterColumn title="Company" links={companyLinks} />
         </div>
       </div>
 
-      {/* Bottom bar */}
-      <div style={{ borderTop: "1px solid #1e3a5f", paddingTop: 20, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
-        <p style={{ color: "#4a6080", fontSize: 12, margin: 0 }}>
+      <div className="flex flex-col gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-xs leading-relaxed text-slate-400">
           © {new Date().getFullYear()} RE5 Certify Pro. Content is for educational purposes only and does not constitute financial advice. RE5 and RE1 are examinations of the Financial Sector Conduct Authority (FSCA) of South Africa.
         </p>
-        {/* Hidden admin link */}
         <Link
           to="/admin"
           aria-label="Admin"
           title="Admin"
-          style={{ opacity: 0.08, color: "#9fb4d6", display: "inline-flex", alignItems: "center" }}
-          onMouseEnter={e => (e.currentTarget.style.opacity = "0.5")}
-          onMouseLeave={e => (e.currentTarget.style.opacity = "0.08")}
+          className="inline-flex h-11 w-11 items-center justify-center text-slate-500/40 hover:text-slate-300"
         >
           <Shield size={14} strokeWidth={1.5} />
         </Link>
@@ -93,3 +63,28 @@ export const Footer: React.FC = () => (
     </div>
   </footer>
 );
+
+function FooterColumn({
+  title,
+  links,
+}: {
+  title: string;
+  links: readonly (readonly [string, string])[];
+}) {
+  return (
+    <div>
+      <div className="mb-3 text-sm font-semibold text-slate-200">{title}</div>
+      <div className="flex flex-col">
+        {links.map(([label, to]) => (
+          <Link
+            key={to}
+            to={to}
+            className="inline-flex min-h-10 items-center text-sm text-slate-300 hover:text-amber-200"
+          >
+            {label}
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}

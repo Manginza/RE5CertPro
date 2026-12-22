@@ -1,10 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useRE1Questions } from '@/hooks/useRE1Questions';
 import { RE1QuestionCard } from '@/components/re1/RE1QuestionCard';
-import { RE1TopNav } from '@/components/re1/RE1TopNav';
 import { DiscussPanel } from '@/components/community/DiscussPanel';
-import { RE1Question, RE1TopicTag, RE1ComplexityLevel } from '@/types/re1';
+import { RE1Question, RE1TopicTag } from '@/types/re1';
 
 const ALL_TOPICS: RE1TopicTag[] = [
   'debarment_s14', 'fit_and_proper', 'key_individual_duties', 'compliance_officer',
@@ -72,43 +71,42 @@ const RE1PracticePage = () => {
 
   if (!sessionStarted) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
-        <RE1TopNav />
-        <div className="max-w-4xl mx-auto py-12 px-4">
-        <Link to="/re1" className="text-sm font-medium text-slate-500 hover:text-slate-800 mb-8 inline-block">← Back to RE1 Dashboard</Link>
-        <h1 className="text-3xl font-bold mb-8 text-[#1B3A6B]">Practice Configuration</h1>
+      <div className="min-h-screen bg-background text-foreground">
+        <div className="mx-auto max-w-4xl px-4 py-8">
+        <Link to="/re1" className="mb-6 inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground hover:text-foreground">← Back to RE1 Dashboard</Link>
+        <h1 className="mb-8 text-3xl font-bold text-foreground">Practice Configuration</h1>
         
-        <div className="bg-white p-6 rounded-xl border shadow-sm mb-8">
-          <h2 className="text-xl font-bold mb-4">Select Topics</h2>
+        <div className="mb-8 rounded-xl border border-border bg-card p-5 shadow-sm sm:p-6">
+          <h2 className="mb-4 text-xl font-bold">Select Topics</h2>
           <div className="flex flex-wrap gap-2">
             {ALL_TOPICS.map(t => (
               <button
                 key={t}
                 onClick={() => toggleTopic(t)}
-                className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors border ${
+                className={`min-h-11 rounded-full border px-3 py-2 text-sm font-medium transition-colors ${
                   selectedTopics.includes(t) 
-                    ? 'bg-[#1B3A6B] text-white border-[#1B3A6B]' 
-                    : 'bg-slate-50 text-slate-600 hover:bg-slate-100 border-slate-200'
+                    ? 'border-primary bg-primary text-primary-foreground' 
+                    : 'border-border bg-muted text-muted-foreground hover:bg-accent'
                 }`}
               >
-                {t.replace(/_/g, ' ')}
+                {t.replace(/_/g, ' ').replace(/\b(fais|fsca|fica|aml|dofa|fsp)\b/gi, (m) => m.toUpperCase()).replace(/\b\w/g, (c) => c.toUpperCase())}
               </button>
             ))}
           </div>
         </div>
 
-        <div className="bg-white p-6 rounded-xl border shadow-sm mb-8">
-          <h2 className="text-xl font-bold mb-4">Select Complexity Levels</h2>
-          <div className="flex flex-wrap gap-4">
+        <div className="mb-8 rounded-xl border border-border bg-card p-5 shadow-sm sm:p-6">
+          <h2 className="mb-4 text-xl font-bold">Select Complexity Levels</h2>
+          <div className="flex flex-wrap gap-3">
             {[1, 2, 3, 4].map(l => (
-              <label key={l} className="flex items-center gap-2 cursor-pointer">
+              <label key={l} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-border px-3">
                 <input 
                   type="checkbox" 
                   checked={selectedLevels.includes(l)}
                   onChange={() => toggleLevel(l)}
-                  className="w-5 h-5 rounded border-slate-300 text-[#1B3A6B] focus:ring-[#1B3A6B]"
+                  className="h-5 w-5 rounded border-border"
                 />
-                <span className="font-medium text-slate-700">Level {l}</span>
+                <span className="font-medium">Level {l}</span>
               </label>
             ))}
           </div>
@@ -117,7 +115,7 @@ const RE1PracticePage = () => {
         <button 
           onClick={startSession}
           disabled={loading}
-          className="w-full py-4 bg-[#1B3A6B] text-white rounded-xl font-bold text-lg hover:bg-[#1B3A6B]/90 disabled:opacity-50"
+          className="min-h-12 w-full rounded-xl bg-primary py-4 text-lg font-bold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
         >
           {loading ? 'Loading questions...' : 'Start Practice Session'}
         </button>
@@ -134,20 +132,19 @@ const RE1PracticePage = () => {
   const correctCount = Object.keys(answers).filter(id => answers[id] === questions.find(q => q.id === id)?.correct_answer).length;
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
-      <RE1TopNav />
-      <div className="max-w-3xl mx-auto py-12 px-4">
-      <div className="flex justify-between items-center mb-8">
-        <button onClick={() => setSessionStarted(false)} className="text-sm font-medium text-slate-500 hover:text-slate-800">
+    <div className="min-h-screen bg-background text-foreground">
+      <div className="mx-auto max-w-3xl px-4 py-8">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
+        <button onClick={() => setSessionStarted(false)} className="min-h-11 text-sm font-medium text-muted-foreground hover:text-foreground">
           End Practice
         </button>
-        <button onClick={() => setDiscussOpen(true)} className="text-sm font-medium text-[#1B3A6B] hover:text-[#1B3A6B]/80 inline-flex items-center gap-1">
-          💬 Discuss this question
+        <button onClick={() => setDiscussOpen(true)} className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary">
+          Discuss this question
         </button>
-        <div className="text-sm font-bold text-slate-700 bg-slate-100 px-3 py-1 rounded-full border">
+        <div className="rounded-full border border-border bg-muted px-3 py-1 text-sm font-bold">
           Score: {correctCount} / {Object.keys(answers).length}
         </div>
-        <div className="text-sm font-bold text-slate-700 bg-slate-100 px-3 py-1 rounded-full border">
+        <div className="rounded-full border border-border bg-muted px-3 py-1 text-sm font-bold">
           Q {currentIndex + 1} of {questions.length}
         </div>
       </div>
@@ -163,7 +160,7 @@ const RE1PracticePage = () => {
         {showFeedback && currentIndex < questions.length - 1 && (
           <button 
             onClick={handleNext}
-            className="px-8 py-3 bg-[#1B3A6B] text-white font-bold rounded-lg hover:bg-[#1B3A6B]/90"
+            className="min-h-12 rounded-lg bg-primary px-8 py-3 font-bold text-primary-foreground"
           >
             Next Question
           </button>
@@ -171,7 +168,7 @@ const RE1PracticePage = () => {
         {showFeedback && currentIndex === questions.length - 1 && (
           <button
             onClick={() => setSessionStarted(false)}
-            className="px-8 py-3 bg-[#16A34A] text-white font-bold rounded-lg hover:bg-[#16A34A]/90"
+            className="min-h-12 rounded-lg bg-emerald-600 px-8 py-3 font-bold text-white"
           >
             Finish Practice
           </button>

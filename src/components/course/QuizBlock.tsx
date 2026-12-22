@@ -245,7 +245,7 @@ const QuestionItem: React.FC<QuestionItemProps> = ({
               key={opt.letter}
               htmlFor={id}
               className={cn(
-                "flex cursor-pointer items-start gap-3 rounded-lg border px-4 py-3 text-sm transition",
+                "flex min-h-12 cursor-pointer items-start gap-3 rounded-lg border px-4 py-3 text-sm transition",
                 "hover:bg-accent/40",
                 !submitted &&
                   isChosen &&

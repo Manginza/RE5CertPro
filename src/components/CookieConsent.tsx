@@ -12,7 +12,6 @@ export function CookieConsent() {
   useEffect(() => {
     const stored = localStorage.getItem(CONSENT_KEY) as ConsentState;
     if (!stored) {
-      // Slight delay so the banner doesn't flash immediately on load
       const t = setTimeout(() => setVisible(true), 800);
       return () => clearTimeout(t);
     }
@@ -32,81 +31,72 @@ export function CookieConsent() {
 
   return (
     <>
-      {/* Backdrop on mobile when detail is open */}
       {showDetail && (
         <div
           onClick={() => setShowDetail(false)}
-          style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", zIndex: 9998 }}
+          className="fixed inset-0 z-[60] bg-black/50"
         />
       )}
 
-      {/* Main banner */}
-      <div style={{
-        position: "fixed",
-        bottom: 0,
-        left: 0,
-        right: 0,
-        zIndex: 9999,
-        background: "#0a1f35",
-        borderTop: "1px solid #1e3a5f",
-        padding: "20px 24px",
-        boxShadow: "0 -8px 32px rgba(0,0,0,0.5)",
-        fontFamily: "'Inter', system-ui, sans-serif",
-        animation: "slideUp 0.3s ease",
-      }}>
-        <style>{`
-          @keyframes slideUp {
-            from { transform: translateY(100%); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
-          }
-        `}</style>
-
-        <div style={{ maxWidth: 1100, margin: "0 auto" }}>
-          {/* Collapsed view */}
+      <div className="cookie-banner fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-[70] border-t border-border bg-[#0a1f35] px-4 py-3 shadow-[0_-8px_32px_rgba(0,0,0,0.45)] md:bottom-0 md:px-6 md:py-4">
+        <div className="mx-auto max-w-6xl">
           {!showDetail && (
-            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 16, justifyContent: "space-between" }}>
-              <div style={{ flex: 1, minWidth: 260 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
-                  <span style={{ fontSize: 18 }}>🍪</span>
-                  <span style={{ fontWeight: 700, color: "#d3e4fe", fontSize: 15 }}>We use cookies</span>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <div className="mb-1 flex items-center gap-2">
+                  <span aria-hidden="true">🍪</span>
+                  <span className="text-sm font-bold text-slate-100">We use cookies</span>
                 </div>
-                <p style={{ color: "#9fb4d6", fontSize: 13, lineHeight: 1.6, margin: 0 }}>
-                  We use cookies to serve ads (Google AdSense), analyse traffic, and improve your experience. You can accept all, decline non-essential cookies, or{" "}
-                  <button onClick={() => setShowDetail(true)} style={{ background: "none", border: "none", color: "#e9c176", cursor: "pointer", fontSize: 13, padding: 0, textDecoration: "underline" }}>
-                    customise your preferences
-                  </button>. See our{" "}
-                  <Link to="/cookie-policy" style={{ color: "#e9c176", fontSize: 13 }}>Cookie Policy</Link>{" "}
-                  and{" "}
-                  <Link to="/privacy" style={{ color: "#e9c176", fontSize: 13 }}>Privacy Policy</Link>.
+                <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">
+                  Cookies help with ads, analytics, and improving the site.{" "}
+                  <button
+                    type="button"
+                    onClick={() => setShowDetail(true)}
+                    className="text-amber-200 underline"
+                  >
+                    Customise
+                  </button>
+                  {" · "}
+                  <Link to="/cookie-policy" className="text-amber-200">
+                    Cookie Policy
+                  </Link>
                 </p>
               </div>
 
-              <div style={{ display: "flex", gap: 10, flexShrink: 0, flexWrap: "wrap" }}>
+              <div className="flex shrink-0 flex-wrap gap-2">
                 <button
+                  type="button"
                   onClick={decline}
-                  style={{ background: "transparent", border: "1px solid #1e3a5f", color: "#9fb4d6", padding: "10px 20px", borderRadius: 8, cursor: "pointer", fontSize: 14, fontFamily: "inherit" }}
+                  className="min-h-11 rounded-lg border border-border px-4 text-sm text-slate-200"
                 >
-                  Decline non-essential
+                  Decline
                 </button>
                 <button
+                  type="button"
                   onClick={accept}
-                  style={{ background: "linear-gradient(135deg, #e9c176, #dab36a)", color: "#412d00", padding: "10px 24px", borderRadius: 8, cursor: "pointer", fontSize: 14, fontWeight: 700, border: "none", fontFamily: "inherit" }}
+                  className="min-h-11 rounded-lg bg-gradient-to-br from-amber-300 to-amber-500 px-4 text-sm font-bold text-[#412d00]"
                 >
-                  Accept all cookies
+                  Accept all
                 </button>
               </div>
             </div>
           )}
 
-          {/* Detailed view */}
           {showDetail && (
             <div>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
-                <span style={{ fontWeight: 700, color: "#d3e4fe", fontSize: 16 }}>Cookie Preferences</span>
-                <button onClick={() => setShowDetail(false)} style={{ background: "none", border: "none", color: "#9fb4d6", cursor: "pointer", fontSize: 20, lineHeight: 1 }}>×</button>
+              <div className="mb-4 flex items-center justify-between">
+                <span className="text-base font-bold text-slate-100">Cookie Preferences</span>
+                <button
+                  type="button"
+                  onClick={() => setShowDetail(false)}
+                  className="inline-flex h-11 w-11 items-center justify-center text-xl text-slate-300"
+                  aria-label="Close cookie preferences"
+                >
+                  ×
+                </button>
               </div>
 
-              <div style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 20 }}>
+              <div className="mb-4 flex flex-col gap-2">
                 {[
                   {
                     title: "Strictly Necessary",
@@ -124,17 +114,20 @@ export function CookieConsent() {
                     locked: false,
                   },
                 ].map(({ title, desc, locked }) => (
-                  <div key={title} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, background: "rgba(255,255,255,0.03)", border: "1px solid #1e3a5f", borderRadius: 8, padding: "12px 16px" }}>
+                  <div
+                    key={title}
+                    className="flex items-center justify-between gap-3 rounded-lg border border-border bg-white/5 px-3 py-3"
+                  >
                     <div>
-                      <div style={{ fontWeight: 600, color: "#d3e4fe", fontSize: 14, marginBottom: 3 }}>{title}</div>
-                      <div style={{ color: "#4a6080", fontSize: 12 }}>{desc}</div>
+                      <div className="text-sm font-semibold text-slate-100">{title}</div>
+                      <div className="text-xs text-slate-400">{desc}</div>
                     </div>
                     {locked ? (
-                      <span style={{ fontSize: 12, color: "#4edea3", fontWeight: 600, background: "rgba(78,222,163,0.1)", border: "1px solid rgba(78,222,163,0.2)", borderRadius: 4, padding: "4px 10px", whiteSpace: "nowrap" }}>
+                      <span className="whitespace-nowrap rounded border border-emerald-400/20 bg-emerald-400/10 px-2 py-1 text-xs font-semibold text-emerald-300">
                         Always on
                       </span>
                     ) : (
-                      <span style={{ fontSize: 12, color: "#4a6080", fontStyle: "italic", whiteSpace: "nowrap" }}>
+                      <span className="whitespace-nowrap text-xs italic text-slate-400">
                         Set below
                       </span>
                     )}
@@ -142,26 +135,21 @@ export function CookieConsent() {
                 ))}
               </div>
 
-              <p style={{ color: "#4a6080", fontSize: 12, margin: "0 0 16px" }}>
-                Choosing "Accept all" enables analytics and advertising cookies. "Decline non-essential" disables analytics and advertising — only strictly necessary cookies will be set.
-              </p>
-
-              <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+              <div className="flex flex-wrap gap-2">
                 <button
+                  type="button"
                   onClick={decline}
-                  style={{ background: "transparent", border: "1px solid #1e3a5f", color: "#9fb4d6", padding: "10px 20px", borderRadius: 8, cursor: "pointer", fontSize: 14, fontFamily: "inherit" }}
+                  className="min-h-11 rounded-lg border border-border px-4 text-sm text-slate-200"
                 >
                   Decline non-essential
                 </button>
                 <button
+                  type="button"
                   onClick={accept}
-                  style={{ background: "linear-gradient(135deg, #e9c176, #dab36a)", color: "#412d00", padding: "10px 24px", borderRadius: 8, cursor: "pointer", fontSize: 14, fontWeight: 700, border: "none", fontFamily: "inherit" }}
+                  className="min-h-11 rounded-lg bg-gradient-to-br from-amber-300 to-amber-500 px-4 text-sm font-bold text-[#412d00]"
                 >
                   Accept all cookies
                 </button>
-                <Link to="/cookie-policy" style={{ color: "#e9c176", textDecoration: "none", fontSize: 13, display: "flex", alignItems: "center", marginLeft: 8 }}>
-                  Full Cookie Policy →
-                </Link>
               </div>
             </div>
           )}

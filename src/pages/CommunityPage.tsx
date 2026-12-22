@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { RE1TopNav } from '@/components/re1/RE1TopNav';
 import { useForumRoom, type ForumPost, type TrustState, type PostType } from '@/hooks/useForumRoom';
 import { useForumGroups, type ForumGroup, type GroupKind, type TrackScope } from '@/hooks/useForumGroups';
 import { useClaudeAuth, type ExamTrack } from '@/ClaudeAuth';
@@ -80,25 +79,25 @@ const groupThreads = (g: ForumGroup) => {
 };
 
 const trustBadge = (trust?: TrustState) => {
-  if (trust === 'verified') return <span className="text-[11px] px-2 py-0.5 rounded bg-[#16A34A]/10 text-[#15803D] font-medium">✓ Tutor verified</span>;
-  if (trust === 'corrected') return <span className="text-[11px] px-2 py-0.5 rounded bg-[#F59E0B]/15 text-[#B45309] font-medium">⚠ Corrected by tutor</span>;
-  if (trust === 'unverified') return <span className="text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-500">Peer answer · not yet verified</span>;
+  if (trust === 'verified') return <span className="text-[11px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-medium">✓ Tutor verified</span>;
+  if (trust === 'corrected') return <span className="text-[11px] px-2 py-0.5 rounded bg-amber-400/15 text-amber-200 font-medium">⚠ Corrected by tutor</span>;
+  if (trust === 'unverified') return <span className="text-[11px] px-2 py-0.5 rounded bg-muted text-muted-foreground">Peer answer · not yet verified</span>;
   return null;
 };
 
 const typePill = (type: PostType) => {
   const label = type === 'eli5' ? 'ELI5' : type === 'stuck' ? 'Stuck on a question' : null;
-  return label ? <span className="text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-600">{label}</span> : null;
+  return label ? <span className="text-[11px] px-2 py-0.5 rounded bg-muted text-muted-foreground">{label}</span> : null;
 };
 
 const scopeChip = (scope: TrackScope) => (
-  <span className="text-[11px] px-2 py-0.5 rounded bg-[#1B3A6B]/10 text-[#1B3A6B] font-medium">
+  <span className="text-[11px] px-2 py-0.5 rounded bg-primary/15 text-primary font-medium">
     {scope === 'both' ? 'RE1 + RE5' : scope}
   </span>
 );
 
 const Avatar = ({ initials }: { initials: string }) => (
-  <span className="w-7 h-7 shrink-0 rounded-full bg-[#1B3A6B]/10 text-[#1B3A6B] flex items-center justify-center text-[11px] font-semibold">
+  <span className="w-7 h-7 shrink-0 rounded-full bg-primary/15 text-primary flex items-center justify-center text-[11px] font-semibold">
     {initials}
   </span>
 );
@@ -107,31 +106,31 @@ const PostBlock = ({ post, onUpvote, first }: { post: ForumPost; onUpvote: (id: 
   <div className={first ? '' : 'border-t border-slate-100 dark:border-slate-800 pt-4'}>
     <div className="flex items-center gap-2 mb-1.5 flex-wrap">
       <Avatar initials={post.initials} />
-      <span className="text-[13px] font-medium text-slate-900 dark:text-white">{post.author}</span>
+      <span className="text-[13px] font-medium text-foreground">{post.author}</span>
       {trustBadge(post.trust)}
       {typePill(post.type)}
     </div>
-    <div className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">{post.body}</div>
+    <div className="text-sm leading-relaxed text-muted-foreground">{post.body}</div>
     {(post.linkedQuestion || post.legislativeRef) && (
       <div className="flex gap-1.5 flex-wrap mt-2">
-        {post.linkedQuestion && <span className="text-xs px-2 py-1 rounded-md bg-[#1B3A6B]/10 text-[#1B3A6B] dark:text-blue-300">🔗 {post.linkedQuestion}</span>}
-        {post.legislativeRef && <span className="text-xs px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono">{post.legislativeRef}</span>}
+        {post.linkedQuestion && <span className="text-xs px-2 py-1 rounded-md bg-primary/15 text-primary">{post.linkedQuestion}</span>}
+        {post.legislativeRef && <span className="text-xs px-2 py-1 rounded-md bg-muted text-muted-foreground font-mono">{post.legislativeRef}</span>}
       </div>
     )}
     {post.escalatesInHrs && <div className="text-xs text-[#B45309] mt-2">⏱ Escalates to a tutor in ~{post.escalatesInHrs}h if unanswered</div>}
     {(post.type === 'eli5' || post.upvotes !== undefined) && (
       <div className="flex items-center gap-4 mt-2 text-xs text-slate-500 dark:text-slate-400">
-        <button onClick={() => onUpvote(post.id)} className="inline-flex items-center gap-1 hover:text-[#1B3A6B] dark:hover:text-white transition-colors">▲ {post.upvotes ?? 0}</button>
+        <button onClick={() => onUpvote(post.id)} className="inline-flex min-h-11 items-center gap-1 hover:text-primary transition-colors">▲ {post.upvotes ?? 0}</button>
         {post.replies !== undefined && <span>💬 {post.replies} replies</span>}
       </div>
     )}
     {post.children?.map(child => (
       <div key={child.id} className="mt-2.5 ml-4 pl-3 border-l border-slate-200 dark:border-slate-700">
         <div className="flex items-center gap-2 mb-1 flex-wrap">
-          <span className="text-[13px] font-medium text-slate-900 dark:text-white">{child.author}</span>
+          <span className="text-[13px] font-medium text-foreground">{child.author}</span>
           {trustBadge(child.trust)}
         </div>
-        <div className="text-[13px] leading-relaxed text-slate-600 dark:text-slate-400">{child.body}</div>
+        <div className="text-[13px] leading-relaxed text-muted-foreground">{child.body}</div>
       </div>
     ))}
   </div>
@@ -144,7 +143,7 @@ const CommunityPage = () => {
 
   const room = ROOM[track];
   const { posts: livePosts, source: roomSource, checkIn, upvote } = useForumRoom(track, room.day);
-  const { groups: initialGroups, createGroup, toggleJoin } = useForumGroups(track);
+  const { groups: initialGroups, source: groupsSource, createGroup, toggleJoin } = useForumGroups(track);
 
   const [posts, setPosts] = useState<ForumPost[]>(room.posts);
   useEffect(() => { setPosts(livePosts && livePosts.length > 0 ? livePosts : room.posts); }, [livePosts, track]);
@@ -193,19 +192,18 @@ const CommunityPage = () => {
   const selectedGroup = groups.find(g => g.id === view);
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 font-sans">
-      <RE1TopNav />
-      <div className="max-w-5xl mx-auto py-8 px-4 sm:px-6">
+    <div className="min-h-screen bg-background font-sans text-foreground">
+      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
         {/* Page header + track toggle */}
         <div className="flex items-center justify-between gap-3 mb-6 flex-wrap">
-          <h1 className="text-2xl font-bold text-[#1B3A6B] dark:text-white">Community</h1>
+          <h1 className="text-2xl font-bold text-foreground">Community</h1>
           <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden">
             {(['RE1', 'RE5'] as ExamTrack[]).map(t => (
               <button
                 key={t}
                 onClick={() => { setTrack(t); setView('room'); }}
-                className={`px-4 py-1.5 text-sm font-medium transition-colors ${
-                  track === t ? 'bg-[#1B3A6B] text-white' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300'
+                className={`min-h-11 px-4 py-2 text-sm font-medium transition-colors ${
+                  track === t ? 'bg-primary text-primary-foreground' : 'bg-card text-muted-foreground'
                 }`}
               >
                 {t}
@@ -220,16 +218,16 @@ const CommunityPage = () => {
             <button
               onClick={() => setView('room')}
               className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                view === 'room' ? 'bg-[#1B3A6B] text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800'
+                view === 'room' ? 'bg-primary text-primary-foreground' : 'bg-card border border-border hover:bg-accent'
               }`}
             >
               🎯 Today's Room
             </button>
 
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3">
+            <div className="rounded-lg border border-border bg-card p-3">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Study groups</span>
-                <button onClick={() => setShowCreate(s => !s)} className="text-xs font-medium text-[#1B3A6B] dark:text-blue-300 hover:underline">
+                <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Study groups</span>
+                <button onClick={() => setShowCreate(s => !s)} className="min-h-11 px-2 text-sm font-medium text-primary hover:underline">
                   {showCreate ? 'Cancel' : '+ New'}
                 </button>
               </div>
@@ -270,17 +268,18 @@ const CommunityPage = () => {
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm font-medium text-slate-800 dark:text-slate-200 truncate">{g.name}</span>
+                        <span className="truncate text-sm font-medium text-foreground">{g.name}</span>
                         <span className="text-[11px] text-slate-400 shrink-0">{g.members}</span>
                       </div>
                       <div className="flex items-center gap-1.5 mt-1">
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 capitalize">{g.kind}</span>
+                        <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] capitalize text-muted-foreground">{g.kind}</span>
                         {scopeChip(g.scope)}
                       </div>
                     </button>
                   </li>
                 ))}
-                {groups.length === 0 && <li className="text-xs text-slate-400 px-2 py-2">No groups yet — create the first one.</li>}
+                {groupsSource === 'loading' && <li className="px-2 py-2 text-xs text-muted-foreground">Loading study groups…</li>}
+                {groupsSource !== 'loading' && groups.length === 0 && <li className="px-2 py-2 text-xs text-muted-foreground">No groups yet — create the first one.</li>}
               </ul>
             </div>
           </aside>
@@ -288,15 +287,15 @@ const CommunityPage = () => {
           {/* Main */}
           <main>
             {view === 'room' && (
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
-                <div className="flex items-center justify-between gap-3 p-4 border-b border-slate-100 dark:border-slate-800">
+              <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+                <div className="flex flex-col gap-3 border-b border-border p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400">{track} · Day {room.day}</div>
-                    <div className="text-lg font-semibold text-slate-900 dark:text-white">{room.topic}</div>
+                    <div className="text-xs text-muted-foreground">{track} · Day {room.day}</div>
+                    <div className="text-lg font-semibold text-foreground">{room.topic}</div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-[13px] bg-[#F59E0B]/15 text-[#B45309] px-2.5 py-1 rounded-md font-medium">🔥 {streak}-day streak</span>
-                    <button onClick={handleCheckIn} disabled={checkedIn} className={`text-[13px] font-medium px-3 py-2 rounded-md transition-colors ${checkedIn ? 'bg-[#16A34A]/10 text-[#15803D] cursor-default' : 'bg-[#1B3A6B] text-white hover:bg-[#1B3A6B]/90'}`}>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-md bg-amber-400/15 px-2.5 py-1 text-[13px] font-medium text-amber-200">{streak}-day streak</span>
+                    <button onClick={handleCheckIn} disabled={checkedIn} className={`min-h-11 rounded-md px-3 py-2 text-[13px] font-medium transition-colors ${checkedIn ? 'cursor-default bg-emerald-500/10 text-emerald-300' : 'bg-primary text-primary-foreground'}`}>
                       {checkedIn ? '✓ Checked in' : "Completed today's target"}
                     </button>
                   </div>
@@ -304,16 +303,16 @@ const CommunityPage = () => {
 
                 <div className="flex gap-1.5 flex-wrap p-3 border-b border-slate-100 dark:border-slate-800">
                   {days.map(d => {
-                    if (d < room.day) return <span key={d} className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-md bg-[#16A34A]/10 text-[#15803D]">✓ Day {d}</span>;
-                    if (d === room.day) return <span key={d} className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-md bg-[#1B3A6B] text-white font-medium">Day {d} · now</span>;
-                    return <span key={d} title={`Unlocks when you reach Day ${d}`} className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-400">🔒 Day {d}</span>;
+                    if (d < room.day) return <span key={d} className="inline-flex items-center gap-1 rounded-md bg-emerald-500/15 px-2.5 py-1 text-xs text-emerald-300">✓ Day {d}</span>;
+                    if (d === room.day) return <span key={d} className="inline-flex items-center gap-1 rounded-md bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground">Day {d} · now</span>;
+                    return <span key={d} title={`Unlocks when you reach Day ${d}`} className="inline-flex items-center gap-1 rounded-md bg-muted px-2.5 py-1 text-xs text-muted-foreground">Day {d}</span>;
                   })}
                 </div>
 
                 <div className="p-4 border-b border-slate-100 dark:border-slate-800">
                   <div className="border-l-[3px] border-[#D4A017] pl-3">
                     <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 mb-1">📌 Today's prompt · tutor</div>
-                    <div className="text-sm leading-relaxed text-slate-800 dark:text-slate-200">{room.prompt}</div>
+                    <div className="text-sm leading-relaxed text-foreground">{room.prompt}</div>
                   </div>
                 </div>
 
@@ -326,21 +325,21 @@ const CommunityPage = () => {
                   )}
                 </div>
 
-                <div className="flex gap-2 items-center p-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
-                  <input type="text" placeholder="Share an ELI5, ask a question, or check in…" className="flex-1 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-[#1B3A6B]/30" />
-                  <button className="text-[13px] font-medium px-4 py-2 rounded-lg bg-[#1B3A6B] text-white hover:bg-[#1B3A6B]/90 whitespace-nowrap">Post</button>
+                <div className="flex items-center gap-2 border-t border-border bg-muted/40 p-4">
+                  <input type="text" placeholder="Share an ELI5, ask a question, or check in…" className="min-h-11 flex-1 rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30" />
+                  <button className="min-h-11 whitespace-nowrap rounded-lg bg-primary px-4 py-2 text-[13px] font-medium text-primary-foreground">Post</button>
                 </div>
               </div>
             )}
 
             {view !== 'room' && selectedGroup && (
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
+              <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
                 <div className="p-4 border-b border-slate-100 dark:border-slate-800">
-                  <button onClick={() => setView('room')} className="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-300 mb-2">← Back to Today's Room</button>
+                  <button onClick={() => setView('room')} className="mb-2 min-h-11 text-sm text-muted-foreground hover:text-foreground">← Back to Today's Room</button>
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-lg font-semibold text-slate-900 dark:text-white">{selectedGroup.name}</span>
+                        <span className="text-lg font-semibold text-foreground">{selectedGroup.name}</span>
                         <span className="text-[11px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 capitalize">{selectedGroup.kind}</span>
                         {scopeChip(selectedGroup.scope)}
                       </div>
@@ -363,17 +362,17 @@ const CommunityPage = () => {
                     <div key={t.id} className={i > 0 ? 'border-t border-slate-100 dark:border-slate-800 pt-4' : ''}>
                       <div className="flex items-center gap-2 mb-1.5">
                         <Avatar initials={t.initials} />
-                        <span className="text-[13px] font-medium text-slate-900 dark:text-white">{t.author}</span>
+                        <span className="text-[13px] font-medium text-foreground">{t.author}</span>
                       </div>
-                      <div className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">{t.body}</div>
+                      <div className="text-sm leading-relaxed text-muted-foreground">{t.body}</div>
                       <div className="text-xs text-slate-500 dark:text-slate-400 mt-1.5">💬 {t.replies} replies</div>
                     </div>
                   ))}
                 </div>
 
-                <div className="flex gap-2 items-center p-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
-                  <input type="text" placeholder={`Post in ${selectedGroup.name}…`} className="flex-1 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-[#1B3A6B]/30" />
-                  <button className="text-[13px] font-medium px-4 py-2 rounded-lg bg-[#1B3A6B] text-white hover:bg-[#1B3A6B]/90 whitespace-nowrap">Post</button>
+                <div className="flex items-center gap-2 border-t border-border bg-muted/40 p-4">
+                  <input type="text" placeholder={`Post in ${selectedGroup.name}…`} className="min-h-11 flex-1 rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30" />
+                  <button className="min-h-11 whitespace-nowrap rounded-lg bg-primary px-4 py-2 text-[13px] font-medium text-primary-foreground">Post</button>
                 </div>
               </div>
             )}

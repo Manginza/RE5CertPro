@@ -955,6 +955,13 @@ export default function RE5Exam() {
     setHistory(loadHistory());
   }, [mode]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  useEffect(() => {
+    const focused = mode === "exam";
+    document.body.classList.toggle("exam-focus", focused);
+    if (focused) window.scrollTo({ top: 0, behavior: "auto" });
+    return () => document.body.classList.remove("exam-focus");
+  }, [mode]);
+
   function startExam(trainWeak = false) {
     let pool;
     if (trainWeak) {
@@ -1036,7 +1043,7 @@ export default function RE5Exam() {
   }
 
   return (
-    <div style={{ fontFamily: "'Inter', system-ui, sans-serif", minHeight: "100vh", background: "#031427", color: "#d3e4fe" }}>
+    <div style={{ fontFamily: "'Inter', system-ui, sans-serif", minHeight: "100%", background: "#031427", color: "#d3e4fe", overflowX: "clip" }}>
       <style>{`
         @keyframes fadeIn {
           from { opacity: 0; transform: translateY(6px); }
@@ -1053,38 +1060,64 @@ export default function RE5Exam() {
           backdrop-filter: blur(12px);
           border: 1px solid rgba(144,144,151,0.12);
         }
+        .rcp-exam-bar {
+          position: sticky;
+          top: 3.5rem;
+          z-index: 40;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          padding: 10px 16px;
+          background: rgba(3,20,39,0.96);
+          border-bottom: 1px solid #1e3a5f;
+        }
+        @media (min-width: 640px) {
+          .rcp-exam-bar { top: 4rem; padding: 12px 24px; }
+        }
+        .rcp-results-grid {
+          display: grid;
+          grid-template-columns: 1fr;
+          gap: 12px;
+          margin-bottom: 40px;
+        }
+        @media (min-width: 640px) {
+          .rcp-results-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+        }
+        .rcp-bloom-grid {
+          display: grid;
+          grid-template-columns: repeat(2, 1fr);
+          gap: 8px;
+        }
+        @media (min-width: 640px) {
+          .rcp-bloom-grid { grid-template-columns: repeat(4, 1fr); }
+        }
+        .rcp-config-card { padding: 20px; }
+        @media (min-width: 640px) {
+          .rcp-config-card { padding: 48px; }
+        }
+        .rcp-option {
+          min-height: 48px;
+        }
       `}</style>
 
-      {/* TopNavBar */}
-      <nav style={{ background: "#031427", borderBottom: "1px solid #45464d", position: "sticky", top: 0, zIndex: 50 }}>
-        <div style={{ maxWidth: 1280, margin: "0 auto", padding: "0 24px", display: "flex", alignItems: "center", justifyContent: "space-between", height: 80 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <div style={{ width: 36, height: 36, borderRadius: 12, background: "linear-gradient(135deg, #e9c176, #dab36a)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, fontWeight: 700, color: "#412d00" }}>R</div>
-            <span className="rcp-headline" style={{ fontSize: 22, fontWeight: 700, color: "#e9c176", letterSpacing: -0.3 }}>RE5 Certify Pro</span>
-          </div>
-          <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-            <Link to="/resources" style={{ background: "transparent", color: "#9fb4d6", border: "1px solid #2d4670", padding: "10px 14px", borderRadius: 8, cursor: "pointer", fontSize: 13, fontWeight: 600, textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 6 }}>📚 Resources</Link>
-            <Link to="/cpd-calculator" title="CPD pro-rata calculator" style={{ background: "transparent", color: "#9fb4d6", border: "1px solid #2d4670", padding: "10px 14px", borderRadius: 8, cursor: "pointer", fontSize: 13, fontWeight: 600, textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 6 }}>🧮 CPD</Link>
-            <Link to="/re1" style={{ background: "transparent", color: "#9fb4d6", border: "1px solid #2d4670", padding: "10px 18px", borderRadius: 8, cursor: "pointer", fontSize: 13, fontWeight: 600, textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 6 }}>📘 RE1 Key Individual</Link>
-            <Link to="/course" style={{ background: "#e9c176", color: "#412d00", padding: "10px 20px", borderRadius: 8, cursor: "pointer", fontSize: 13, fontWeight: 600, textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 6, boxShadow: "0 4px 12px rgba(233,193,118,0.15)" }}>🎓 RE5 Task 4 Course</Link>
-            {mode !== "home" && <button onClick={() => { setMode("home"); setTimerActive(false); }} style={{ background: "transparent", border: "1px solid #45464d", color: "#c6c6cd", padding: "8px 16px", borderRadius: 8, cursor: "pointer", fontSize: 13 }}>← Home</button>}
-            {mode === "exam" && <div style={{ background: "rgba(0,0,0,0.4)", border: "1px solid rgba(233,193,118,0.3)", borderRadius: 8, padding: "6px 16px", fontFamily: "monospace", fontSize: 16, color: timeLeft < 300 ? "#ffb4ab" : "#e9c176" }}>⏱ {mins}:{secs.toString().padStart(2, "0")}</div>}
-          </div>
+      {mode === "exam" && (
+        <div className="rcp-exam-bar">
+          <button onClick={() => { setMode("home"); setTimerActive(false); }} style={{ background: "transparent", border: "1px solid #45464d", color: "#c6c6cd", minHeight: 44, padding: "8px 14px", borderRadius: 8, cursor: "pointer", fontSize: 13 }}>Exit</button>
+          <div style={{ fontSize: 13, color: "#9fb4d6" }}>Q {currentIdx + 1}/{examQuestions.length}</div>
+          <div style={{ background: "rgba(0,0,0,0.4)", border: "1px solid rgba(233,193,118,0.3)", borderRadius: 8, padding: "8px 12px", fontFamily: "monospace", fontSize: 16, color: timeLeft < 300 ? "#ffb4ab" : "#e9c176" }}>⏱ {mins}:{secs.toString().padStart(2, "0")}</div>
         </div>
-      </nav>
+      )}
 
-      <div className={mode === "home" ? "rcp-hero-bg" : ""} style={{ maxWidth: mode === "home" ? 1280 : 900, margin: "0 auto", padding: mode === "home" ? "0 24px" : "32px 24px" }}>
+      <div className={mode === "home" ? "rcp-hero-bg" : ""} style={{ maxWidth: mode === "home" ? 1280 : 900, margin: "0 auto", padding: mode === "home" ? "0 16px" : "20px 16px 32px", width: "100%", boxSizing: "border-box" }}>
 
         {/* HOME */}
         {mode === "home" && (
           <div>
             {/* Hero */}
-            <section style={{ padding: "96px 0 64px", textAlign: "center" }}>
-              <div style={{ display: "inline-flex", padding: 12, marginBottom: 32, borderRadius: 12, background: "#1b2b3f", border: "1px solid #45464d", boxShadow: "0 10px 30px rgba(0,0,0,0.3)" }}>
-                <span style={{ fontSize: 32, color: "#e9c176" }}>📜</span>
-              </div>
-              <h1 className="rcp-headline" style={{ fontSize: 48, fontWeight: 700, color: "#d3e4fe", margin: "0 0 16px", letterSpacing: -1, lineHeight: 1.1 }}>RE5 Practice Examination</h1>
-              <p style={{ fontSize: 18, lineHeight: 1.55, color: "#c6c6cd", maxWidth: 640, margin: "0 auto" }}>{questions.length} unique exam-grade questions across all FAIS topics.</p>
+            <section style={{ padding: "28px 0 32px", textAlign: "center" }}>
+              <h2 className="rcp-headline" style={{ fontSize: "clamp(1.6rem, 4vw, 2.4rem)", fontWeight: 700, color: "#d3e4fe", margin: "0 0 12px", letterSpacing: -0.5, lineHeight: 1.15 }}>RE5 Practice Examination</h2>
+              <p style={{ fontSize: 16, lineHeight: 1.55, color: "#c6c6cd", maxWidth: 640, margin: "0 auto" }}>{questions.length} unique exam-grade questions across all FAIS topics.</p>
             </section>
 
             {/* Metrics bento */}
@@ -1111,7 +1144,7 @@ export default function RE5Exam() {
 
             {/* Configure Session */}
             <section style={{ paddingBottom: 96 }}>
-              <div style={{ background: "#102034", borderRadius: 16, padding: 48, border: "1px solid #45464d", boxShadow: "0 24px 64px rgba(0,0,0,0.4)", position: "relative", overflow: "hidden" }}>
+              <div className="rcp-config-card" style={{ background: "#102034", borderRadius: 16, border: "1px solid #45464d", boxShadow: "0 24px 64px rgba(0,0,0,0.4)", position: "relative", overflow: "hidden" }}>
                 <div style={{ position: "relative", zIndex: 10 }}>
                   <h2 className="rcp-headline" style={{ fontSize: 24, fontWeight: 600, color: "#e9c176", margin: "0 0 32px" }}>Configure Your Session</h2>
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 48 }}>
@@ -1189,18 +1222,6 @@ export default function RE5Exam() {
               </div>
             </section>
 
-            {/* Footer */}
-            <footer style={{ borderTop: "1px solid #45464d", paddingTop: 32, paddingBottom: 48 }}>
-              <div style={{ display: "flex", flexDirection: "column", gap: 16, alignItems: "center", textAlign: "center" }}>
-                <span className="rcp-headline" style={{ fontSize: 18, fontWeight: 700, color: "#e9c176" }}>RE5 Certify Pro</span>
-                <p style={{ fontSize: 12, color: "#c6c6cd", maxWidth: 480, lineHeight: 1.6, margin: 0 }}>The definitive resource for South African financial representatives seeking RE5 certification. Built on authority, trust, and academic rigor.</p>
-                <div style={{ display: "flex", gap: 16, flexWrap: "wrap", justifyContent: "center" }}>
-                  <Link to="/privacy" style={{ fontSize: 12, color: "#c6c6cd", textDecoration: "none" }}>Privacy Policy</Link>
-                  <a href="mailto:support@re5-prep.co.za" style={{ fontSize: 12, color: "#c6c6cd", textDecoration: "none" }}>Contact Support</a>
-                </div>
-                <p style={{ fontSize: 11, color: "#909097", margin: 0 }}>© {new Date().getFullYear()} RE5 Certify Pro. All rights reserved.</p>
-              </div>
-            </footer>
           </div>
         )}
 
@@ -1219,12 +1240,12 @@ export default function RE5Exam() {
             </div>
 
             {/* Question card */}
-            <div style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(212,175,55,0.2)", borderRadius: 16, padding: 32, marginBottom: 24 }}>
+            <div style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(212,175,55,0.2)", borderRadius: 16, padding: "20px 16px", marginBottom: 24 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
                 <div style={{ fontSize: 11, color: "#7070a0", letterSpacing: 2 }}>QUESTION {currentIdx + 1}</div>
                 <div style={{ fontSize: 11, color: "#b8860b", background: "rgba(212,175,55,0.1)", padding: "2px 8px", borderRadius: 6 }}>📖 Explanation available</div>
               </div>
-              <p style={{ fontSize: 18, lineHeight: 1.6, color: "#e8e0d0", margin: 0 }}>{currentQ.q}</p>
+              <p style={{ fontSize: "clamp(1rem, 2.4vw, 1.15rem)", lineHeight: 1.6, color: "#e8e0d0", margin: 0 }}>{currentQ.q}</p>
             </div>
 
             {/* Options */}
@@ -1239,7 +1260,7 @@ export default function RE5Exam() {
                   else { bg = "rgba(255,255,255,0.02)"; color = "#606080"; }
                 } else if (selected === i) { bg = "rgba(212,175,55,0.15)"; border = "1px solid #d4af37"; }
                 return (
-                  <button key={i} onClick={() => handleAnswer(i)} disabled={answered} style={{ background: bg, border, color, padding: "14px 20px", borderRadius: 10, textAlign: "left", cursor: answered ? "default" : "pointer", fontSize: 15, lineHeight: 1.4, transition: "all 0.2s", display: "flex", alignItems: "flex-start", gap: 12 }}>
+                  <button key={i} className="rcp-option" onClick={() => handleAnswer(i)} disabled={answered} style={{ background: bg, border, color, padding: "14px 16px", borderRadius: 10, textAlign: "left", cursor: answered ? "default" : "pointer", fontSize: 15, lineHeight: 1.45, transition: "all 0.2s", display: "flex", alignItems: "flex-start", gap: 12, width: "100%" }}>
                     <span style={{ minWidth: 24, height: 24, borderRadius: "50%", background: answered && i === currentQ.answer ? "#48c774" : answered && i === selected && selected !== currentQ.answer ? "#ff6b6b" : "rgba(255,255,255,0.1)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: "bold", color: answered ? "#0a0a1a" : "#9090b0", flexShrink: 0, marginTop: 1 }}>
                       {answered ? (i === currentQ.answer ? "✓" : i === selected ? "✗" : String.fromCharCode(65 + i)) : String.fromCharCode(65 + i)}
                     </span>
@@ -1254,7 +1275,7 @@ export default function RE5Exam() {
 
             {answered && (
               <div style={{ marginTop: 24, display: "flex", justifyContent: "flex-end" }}>
-                <button onClick={nextQuestion} style={{ background: "linear-gradient(135deg, #d4af37, #b8860b)", border: "none", color: "#0a0a1a", padding: "12px 32px", borderRadius: 10, fontSize: 15, fontWeight: "bold", cursor: "pointer" }}>
+                <button onClick={nextQuestion} style={{ background: "linear-gradient(135deg, #d4af37, #b8860b)", border: "none", color: "#0a0a1a", minHeight: 48, padding: "12px 32px", borderRadius: 10, fontSize: 15, fontWeight: "bold", cursor: "pointer", width: "100%", maxWidth: 280 }}>
                   {currentIdx + 1 >= examQuestions.length ? "View Results →" : "Next Question →"}
                 </button>
               </div>
@@ -1271,7 +1292,7 @@ export default function RE5Exam() {
               <p style={{ color: "#9090b0", margin: 0 }}>You scored {score} out of {examQuestions.length} ({pct}%)</p>
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16, marginBottom: 40 }}>
+            <div className="rcp-results-grid">
               {[{ l: "Correct", v: score, c: "#48c774" }, { l: "Incorrect", v: examQuestions.length - score, c: "#ff6b6b" }, { l: "Score", v: `${pct}%`, c: passed ? "#48c774" : "#ff6b6b" }].map((s, i) => (
                 <div key={i} style={{ background: "rgba(255,255,255,0.05)", border: `1px solid ${s.c}40`, borderRadius: 12, padding: 24, textAlign: "center" }}>
                   <div style={{ fontSize: 36, fontWeight: "bold", color: s.c }}>{s.v}</div>
@@ -1309,7 +1330,7 @@ export default function RE5Exam() {
 
               <div>
                 <div style={{ fontSize: 13, color: "#c0c0d0", marginBottom: 8, fontWeight: "bold" }}>By Complexity (Bloom)</div>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8 }}>
+                <div className="rcp-bloom-grid">
                   {[1, 2, 3, 4].map(level => {
                     const data = levelScores[level];
                     const p = data ? Math.round((data.correct / data.total) * 100) : 0;
@@ -1348,11 +1369,11 @@ export default function RE5Exam() {
               </div>
             </div>
 
-            <div style={{ display: "flex", gap: 12, marginBottom: 32 }}>
-              <button onClick={() => setShowReview(!showReview)} style={{ flex: 1, background: "rgba(212,175,55,0.1)", border: "1px solid rgba(212,175,55,0.4)", color: "#d4af37", padding: 14, borderRadius: 10, cursor: "pointer", fontSize: 15 }}>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginBottom: 32 }}>
+              <button onClick={() => setShowReview(!showReview)} style={{ flex: "1 1 220px", minHeight: 48, background: "rgba(212,175,55,0.1)", border: "1px solid rgba(212,175,55,0.4)", color: "#d4af37", padding: 14, borderRadius: 10, cursor: "pointer", fontSize: 15 }}>
                 {showReview ? "Hide Review" : "Review Answers & Explanations"}
               </button>
-              <button onClick={() => setMode("home")} style={{ flex: 1, background: "linear-gradient(135deg, #d4af37, #b8860b)", border: "none", color: "#0a0a1a", padding: 14, borderRadius: 10, cursor: "pointer", fontSize: 15, fontWeight: "bold" }}>
+              <button onClick={() => setMode("home")} style={{ flex: "1 1 220px", minHeight: 48, background: "linear-gradient(135deg, #d4af37, #b8860b)", border: "none", color: "#0a0a1a", padding: 14, borderRadius: 10, cursor: "pointer", fontSize: 15, fontWeight: "bold" }}>
                 New Session
               </button>
             </div>
