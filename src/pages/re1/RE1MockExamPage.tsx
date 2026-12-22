@@ -69,8 +69,6 @@ const RE1MockExamPage = () => {
     localStorage.removeItem(STORAGE_KEY);
     localStorage.removeItem(ANSWERS_KEY);
 
-    // Save session to Supabase
-    // Using a mocked user_id for now as auth is not fully hooked up in UI
     const res = await saveSession({
       type: 'mock_exam',
       questions,

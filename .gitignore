@@ -29,5 +29,14 @@ dist-ssr
 !.env.example
 env
 
+# Firebase local / secret material
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+*-firebase-adminsdk-*.json
+serviceAccount*.json
+service-account*.json
+
 # Local Claude Code config (per-machine dev-server config, not source)
 .claude/

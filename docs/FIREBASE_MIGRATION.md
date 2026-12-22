@@ -107,6 +107,12 @@ Plus `storage.rules` if any uploads are added later.
    Supabase anymore** — only the orphaned `integrations/supabase/client.ts` + its
    `types.ts` remain (removed in Phase 5). Builds + type-checks clean.
 5. **Rules + data import + verify**, then cut the live site over (env + deploy).
+   Code/config for Phase 5 is in this branch: `firestore.rules`, `storage.rules`,
+   `firestore.indexes.json`, `firebase.json`, `.firebaserc` (`re5pro`). Orphaned
+   Supabase client/types/deps are removed. `supabase/migrations/*.sql` and the
+   `dk_topics` SQL dump stay in-repo so the question bank and topics can be
+   re-seeded. Console setup, data import, rules deploy, and production cut-over
+   remain owner-assisted. Live `www.re5-prep.co.za` stays on Supabase until then.
 
 ## One-time Firebase console steps (owner, can't be done from code)
 In project **`re5pro`**:

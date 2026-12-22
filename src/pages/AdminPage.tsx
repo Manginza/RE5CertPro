@@ -91,10 +91,9 @@ const AdminPage = () => {
           <div className="mb-6 rounded-xl border border-rose-500/40 bg-rose-500/5 p-4 text-sm text-rose-100">
             <strong>Couldn't load users:</strong> {error}
             <p className="mt-2 text-xs text-rose-200/80">
-              Most likely cause: the <code>user_profiles</code> table doesn't
-              exist yet, or the admin email check in its RLS policy doesn't
-              match this account. Re-apply{" "}
-              <code>supabase/migrations/user_profiles.sql</code>.
+              Most likely cause: the <code>user_profiles</code> collection is
+              empty, Firestore rules are not deployed, or the admin email check
+              in <code>firestore.rules</code> doesn't match this account.
             </p>
           </div>
         )}
