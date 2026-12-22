@@ -1,7 +1,15 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
-import type { Session, User } from "@supabase/supabase-js";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import {
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  signInWithPopup,
+  signOut as firebaseSignOut,
+  type User as FirebaseUser,
+} from "firebase/auth";
+import { doc, getDoc, setDoc } from "firebase/firestore";
+import { auth, db, googleProvider } from "@/integrations/firebase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -34,12 +42,55 @@ export interface UserProfile {
 }
 
 /* -------------------------------------------------------------------------- */
+/*  Normalised auth types                                                      */
+/* -------------------------------------------------------------------------- */
+// Kept shaped like the previous Supabase values so call sites that read
+// `user.id`, `session.user.id` and `session.user.email` work unchanged.
+export interface AuthUser {
+  id: string;
+  email: string | null;
+}
+interface AuthSession {
+  user: AuthUser;
+}
+
+const toAuthUser = (fb: FirebaseUser): AuthUser => ({ id: fb.uid, email: fb.email });
+
+/* -------------------------------------------------------------------------- */
+/*  Profile helpers (Firestore: user_profiles/{uid})                           */
+/* -------------------------------------------------------------------------- */
+
+const nowISO = () => new Date().toISOString();
+
+// Loads the profile doc, creating it on first sign-in. (Supabase created this
+// row via an on-auth trigger; with Firebase the app creates it.)
+async function ensureProfile(
+  fb: FirebaseUser,
+  examTrack: ExamTrack | null = null,
+): Promise<UserProfile> {
+  const ref = doc(db, "user_profiles", fb.uid);
+  const snap = await getDoc(ref);
+  if (snap.exists()) return snap.data() as UserProfile;
+  const now = nowISO();
+  const profile: UserProfile = {
+    user_id: fb.uid,
+    email: fb.email ?? "",
+    exam_track: examTrack,
+    is_revoked: false,
+    created_at: now,
+    updated_at: now,
+  };
+  await setDoc(ref, profile);
+  return profile;
+}
+
+/* -------------------------------------------------------------------------- */
 /*  Context                                                                    */
 /* -------------------------------------------------------------------------- */
 
 interface ClaudeAuthContextValue {
-  session: Session | null;
-  user: User | null;
+  session: AuthSession | null;
+  user: AuthUser | null;
   profile: UserProfile | null;
   loading: boolean;
   signOut: () => Promise<void>;
@@ -64,38 +115,28 @@ export const useClaudeAuth = (): ClaudeAuthContextValue => {
 export const ClaudeAuthProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const [session, setSession] = useState<Session | null>(null);
+  const [fbUser, setFbUser] = useState<FirebaseUser | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   // Distinguishes "haven't fetched the profile row yet" from "fetched, no
-  // exam_track set" — needed so the track-chooser gate (below) doesn't flash
-  // before the profile has actually loaded.
+  // exam_track set" — needed so the track-chooser gate doesn't flash before
+  // the profile has actually loaded.
   const [profileLoading, setProfileLoading] = useState(true);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Subscribe first so we never miss an event fired during init.
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, newSession) => {
-      setSession(newSession);
-    });
-
-    // Then hydrate the current session from storage. With persistSession +
-    // storageKey set on the client, this restores a previously logged-in
-    // user from localStorage — "remember me" is the default behaviour,
-    // there is no separate opt-in checkbox needed.
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
+    // Firebase persists the session (IndexedDB) by default — "remember me" is
+    // the default behaviour. onAuthStateChanged fires with the restored user.
+    const unsub = onAuthStateChanged(auth, (u) => {
+      setFbUser(u);
       setLoading(false);
     });
-
-    return () => subscription.unsubscribe();
+    return unsub;
   }, []);
 
-  // Whenever the session changes, fetch the user_profiles row.
+  // Whenever the signed-in user changes, load (or create) the user_profiles doc.
   // If the user has been revoked, force a sign-out.
   useEffect(() => {
-    if (!session?.user) {
+    if (!fbUser) {
       setProfile(null);
       setProfileLoading(false);
       return;
@@ -104,38 +145,33 @@ export const ClaudeAuthProvider: React.FC<{ children: React.ReactNode }> = ({
     let cancelled = false;
     setProfileLoading(true);
     (async () => {
-      const { data, error } = await supabase
-        .from("user_profiles")
-        .select("*")
-        .eq("user_id", session.user.id)
-        .maybeSingle<UserProfile>();
+      try {
+        const data = await ensureProfile(fbUser);
+        if (cancelled) return;
 
-      if (cancelled) return;
+        if (data.is_revoked) {
+          await firebaseSignOut(auth);
+          toast.error("Your account has been revoked. Contact the administrator.");
+          setProfile(null);
+          setProfileLoading(false);
+          return;
+        }
 
-      if (error) {
+        setProfile(data);
+        setProfileLoading(false);
+      } catch (err) {
+        if (cancelled) return;
         // Don't lock the user out for a transient fetch error.
-        console.warn("[ClaudeAuth] failed to load user_profiles:", error.message);
+        console.warn("[ClaudeAuth] failed to load user_profiles:", err);
         setProfile(null);
         setProfileLoading(false);
-        return;
       }
-
-      if (data?.is_revoked) {
-        await supabase.auth.signOut();
-        toast.error("Your account has been revoked. Contact the administrator.");
-        setProfile(null);
-        setProfileLoading(false);
-        return;
-      }
-
-      setProfile(data ?? null);
-      setProfileLoading(false);
     })();
 
     return () => {
       cancelled = true;
     };
-  }, [session?.user?.id]);
+  }, [fbUser?.uid]);
 
   const signOut = async () => {
     // Reset the per-session track-redirect flag so the next user gets the
@@ -145,15 +181,21 @@ export const ClaudeAuthProvider: React.FC<{ children: React.ReactNode }> = ({
     } catch {
       // SSR / privacy-mode safety; nothing to do.
     }
-    const { error } = await supabase.auth.signOut();
-    if (error) toast.error(error.message);
+    try {
+      await firebaseSignOut(auth);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Sign out failed");
+    }
   };
+
+  const user = fbUser ? toAuthUser(fbUser) : null;
+  const session = user ? { user } : null;
 
   return (
     <ClaudeAuthContext.Provider
       value={{
         session,
-        user: session?.user ?? null,
+        user,
         profile,
         loading: loading || profileLoading,
         signOut,
@@ -215,16 +257,14 @@ const TrackChooser: React.FC<{ userId: string; email: string }> = ({
     if (!track) return;
     setSubmitting(true);
     try {
-      // The user_profiles row already exists (created by the on-auth-user-
-      // created trigger), so this is always an UPDATE, which the RLS policy
-      // "Users can update their own profile" permits.
-      const { error } = await supabase
-        .from("user_profiles")
-        .update({ exam_track: track, email })
-        .eq("user_id", userId);
-      if (error) throw error;
-      // No local state update needed — ClaudeAuthProvider's profile fetch
-      // re-runs on next session-dependent render; force it by re-fetching.
+      // The user_profiles doc already exists (created on first sign-in), so
+      // merge the chosen track into it.
+      await setDoc(
+        doc(db, "user_profiles", userId),
+        { exam_track: track, email, updated_at: nowISO() },
+        { merge: true },
+      );
+      // ClaudeAuthProvider re-reads the profile on the next render; force it.
       window.location.reload();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not save your choice");
@@ -312,41 +352,20 @@ const AuthForm: React.FC = () => {
     setSubmitting(true);
     try {
       if (mode === "signin" || !ALLOW_SIGNUP) {
-        const { error } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        });
-        if (error) throw error;
+        await signInWithEmailAndPassword(auth, email, password);
+        // onAuthStateChanged fires and the gate lets the user through.
       } else {
         if (!examTrack) {
           throw new Error("Please choose which exam you are preparing for.");
         }
-        const { error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: { data: { exam_track: examTrack } },
-        });
-        if (error) throw error;
-
-        // Auto sign-in immediately after signup.
-        // Works when email confirmation is disabled in Supabase
-        // (Auth → Providers → Email → "Confirm email" OFF).
-        // If confirmation is still on, signInWithPassword returns
-        // "Email not confirmed" and we fall through to the inbox prompt.
-        const { error: signInErr } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        });
-        if (signInErr) {
-          toast.success(
-            "Account created! Check your inbox to confirm your email, then sign in.",
-          );
-        }
-        // If signInErr is null the onAuthStateChange listener fires
-        // automatically and the gate lets them through — no extra toast needed.
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        // Firebase signs the user in immediately on account creation, so the
+        // profile is created here with the chosen track and the gate proceeds.
+        await ensureProfile(cred.user, examTrack);
+        toast.success("Account created!");
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Authentication failed");
+      toast.error(friendlyAuthError(err));
     } finally {
       setSubmitting(false);
     }
@@ -355,24 +374,16 @@ const AuthForm: React.FC = () => {
   const handleGoogle = async () => {
     setGoogleLoading(true);
     try {
-      // Full-page redirect to Google, then back to this same URL.
-      // detectSessionInUrl (set on the client) picks up the returned
-      // session automatically — no callback route needed.
-      // Requires the Google provider to be enabled in Supabase:
-      // Authentication → Providers → Google (Client ID + Secret from
-      // Google Cloud Console, with this Supabase project's callback URL
-      // added as an authorised redirect URI).
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: { redirectTo: window.location.origin },
-      });
-      if (error) throw error;
+      // Popup sign-in. Requires the Google provider to be enabled in the
+      // Firebase console (Authentication → Sign-in method → Google) and this
+      // app's domain added under Authorized domains. New Google users get a
+      // profile with no track, so the gate shows the TrackChooser next.
+      await signInWithPopup(auth, googleProvider);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Google sign-in failed");
+      toast.error(friendlyAuthError(err));
+    } finally {
       setGoogleLoading(false);
     }
-    // On success the browser navigates away to Google, so no need to reset
-    // googleLoading in the happy path.
   };
 
   return (
@@ -397,7 +408,7 @@ const AuthForm: React.FC = () => {
             onClick={handleGoogle}
           >
             <GoogleIcon />
-            {googleLoading ? "Redirecting…" : "Continue with Google"}
+            {googleLoading ? "Please wait…" : "Continue with Google"}
           </Button>
           <div className="flex items-center gap-3 text-xs text-muted-foreground">
             <span className="h-px flex-1 bg-border" />
@@ -495,3 +506,37 @@ const AuthForm: React.FC = () => {
     </div>
   );
 };
+
+/* -------------------------------------------------------------------------- */
+/*  Error messages                                                             */
+/* -------------------------------------------------------------------------- */
+
+function friendlyAuthError(err: unknown): string {
+  const code = (err as { code?: string })?.code ?? "";
+  switch (code) {
+    case "auth/invalid-credential":
+    case "auth/wrong-password":
+    case "auth/user-not-found":
+      return "Incorrect email or password.";
+    case "auth/email-already-in-use":
+      return "An account with this email already exists. Sign in instead.";
+    case "auth/invalid-email":
+      return "That email address is not valid.";
+    case "auth/weak-password":
+      return "Password must be at least 6 characters.";
+    case "auth/popup-closed-by-user":
+    case "auth/cancelled-popup-request":
+      return "Google sign-in was cancelled.";
+    case "auth/too-many-requests":
+      return "Too many attempts. Please wait a moment and try again.";
+    case "auth/operation-not-allowed":
+    case "auth/configuration-not-found":
+      return "This sign-in method isn't enabled yet in Firebase. Enable it in Authentication → Sign-in method.";
+    case "auth/unauthorized-domain":
+      return "This domain isn't authorized for sign-in. Add it in Firebase Authentication → Settings → Authorized domains.";
+    case "auth/network-request-failed":
+      return "Network error — check your connection.";
+    default:
+      return err instanceof Error ? err.message : "Authentication failed";
+  }
+}
