@@ -7,7 +7,16 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import { supabase } from "@/integrations/supabase/client";
+import {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  query,
+  where,
+  writeBatch,
+} from "firebase/firestore";
+import { db } from "@/integrations/firebase/client";
 import {
   QuizBlock,
   type QuizQuestionOutcome,
@@ -47,18 +56,19 @@ export const RE1LessonBlock: React.FC<Props> = ({ lesson, number, total }) => {
     setLoading(true);
     setError(null);
     try {
-      const { data, error } = await supabase
-        .from("re1_questions")
-        .select("*")
-        .eq("is_active", true)
-        .in("topic_tag", lesson.topicTags);
-
-      if (error) throw error;
-      const rows = (data ?? []) as RE1QuestionRow[];
+      // Firestore allows only one `in` filter per query, so filter is_active
+      // in the query and narrow to the lesson's topic tags client-side.
+      const snap = await getDocs(
+        query(collection(db, "re1_questions"), where("is_active", "==", true)),
+      );
+      const tags = new Set(lesson.topicTags);
+      const rows = snap.docs
+        .map((d) => ({ ...(d.data() as RE1QuestionRow), id: d.id }))
+        .filter((r) => tags.has(r.topic_tag)) as RE1QuestionRow[];
 
       if (rows.length === 0) {
         setError(
-          "No questions available for this lesson yet. Apply the latest RE1 migrations to your Supabase project.",
+          "No questions available for this lesson yet. Seed the RE1 question bank in Firestore (re1_questions).",
         );
         setQuiz(null);
         return;
@@ -70,17 +80,21 @@ export const RE1LessonBlock: React.FC<Props> = ({ lesson, number, total }) => {
       // doesn't exist yet, or the read otherwise fails.
       let history: Map<string, HistoryRow> = new Map();
       if (user?.id) {
-        const { data: histData, error: histErr } = await supabase
-          .from("re1_user_question_history")
-          .select("*")
-          .eq("user_id", user.id)
-          .in(
-            "question_id",
-            rows.map((r) => r.id),
+        try {
+          const histSnap = await getDocs(
+            query(
+              collection(db, "re1_user_question_history"),
+              where("user_id", "==", user.id),
+            ),
           );
-
-        if (!histErr && histData) {
-          history = new Map(histData.map((h) => [h.question_id, h as HistoryRow]));
+          history = new Map(
+            histSnap.docs.map((d) => {
+              const h = d.data() as HistoryRow;
+              return [h.question_id, h] as const;
+            }),
+          );
+        } catch {
+          // No history yet or read failed — fall back to pure random.
         }
       }
 
@@ -329,33 +343,31 @@ const recordOutcomes = async (
   if (!userId || outcomes.length === 0) return;
   const now = new Date().toISOString();
 
-  // Read current rows in one round-trip, then build per-row updates.
-  const ids = outcomes.map((o) => o.questionId);
-  const { data: existingData, error: readErr } = await supabase
-    .from("re1_user_question_history")
-    .select("*")
-    .eq("user_id", userId)
-    .in("question_id", ids);
-
-  if (readErr) return; // Table likely missing — silent fallback.
-
-  const existing = new Map<string, HistoryRow>(
-    (existingData ?? []).map((h) => [h.question_id, h as HistoryRow]),
-  );
-
-  const upserts = outcomes.map((o) => {
-    const prev = existing.get(o.questionId);
-    return {
-      user_id: userId,
-      question_id: o.questionId,
-      attempts: (prev?.attempts ?? 0) + 1,
-      correct_count: (prev?.correct_count ?? 0) + (o.isCorrect ? 1 : 0),
-      last_seen_at: now,
-      last_correct_at: o.isCorrect ? now : prev?.last_correct_at ?? null,
-    };
-  });
-
-  await supabase.from("re1_user_question_history").upsert(upserts);
+  try {
+    // Doc id = `${userId}_${questionId}` so each (user, question) pair upserts
+    // to a single stable document. Read current values, then batch the writes.
+    const batch = writeBatch(db);
+    for (const o of outcomes) {
+      const ref = doc(
+        db,
+        "re1_user_question_history",
+        `${userId}_${o.questionId}`,
+      );
+      const snap = await getDoc(ref);
+      const prev = snap.exists() ? (snap.data() as HistoryRow) : undefined;
+      batch.set(ref, {
+        user_id: userId,
+        question_id: o.questionId,
+        attempts: (prev?.attempts ?? 0) + 1,
+        correct_count: (prev?.correct_count ?? 0) + (o.isCorrect ? 1 : 0),
+        last_seen_at: now,
+        last_correct_at: o.isCorrect ? now : prev?.last_correct_at ?? null,
+      });
+    }
+    await batch.commit();
+  } catch {
+    // Fire-and-forget: a write failure must never break the quiz UX.
+  }
 };
 
 const rowToQuestion = (r: RE1QuestionRow): QuizQuestion => {

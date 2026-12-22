@@ -5,6 +5,8 @@ import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   signInWithPopup,
+  isSignInWithEmailLink,
+  signInWithEmailLink,
   signOut as firebaseSignOut,
   type User as FirebaseUser,
 } from "firebase/auth";
@@ -124,6 +126,36 @@ export const ClaudeAuthProvider: React.FC<{ children: React.ReactNode }> = ({
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // Complete an email-link (passwordless) sign-in if the app was opened via
+    // an invite link. The admin's InviteUserCard sends the link; onAuthStateChanged
+    // then fires with the signed-in user.
+    if (isSignInWithEmailLink(auth, window.location.href)) {
+      let email = "";
+      try {
+        email = window.localStorage.getItem("re5-emailForSignIn") ?? "";
+      } catch {
+        /* storage unavailable */
+      }
+      // Cross-device: the link was opened on a different device, so ask for the
+      // email it was sent to.
+      if (!email) {
+        email = window.prompt("Please confirm the email this link was sent to:") ?? "";
+      }
+      if (email) {
+        signInWithEmailLink(auth, email, window.location.href)
+          .then(() => {
+            try {
+              window.localStorage.removeItem("re5-emailForSignIn");
+            } catch {
+              /* noop */
+            }
+            // Strip the link params from the URL.
+            window.history.replaceState({}, document.title, window.location.pathname);
+          })
+          .catch((err) => toast.error(friendlyAuthError(err)));
+      }
+    }
+
     // Firebase persists the session (IndexedDB) by default — "remember me" is
     // the default behaviour. onAuthStateChanged fires with the restored user.
     const unsub = onAuthStateChanged(auth, (u) => {
@@ -146,7 +178,16 @@ export const ClaudeAuthProvider: React.FC<{ children: React.ReactNode }> = ({
     setProfileLoading(true);
     (async () => {
       try {
-        const data = await ensureProfile(fbUser);
+        // An invited user may carry a track chosen by the admin (same device).
+        let invitedTrack: ExamTrack | null = null;
+        try {
+          const stashed = window.localStorage.getItem("re5-trackForSignIn");
+          if (stashed === "RE1" || stashed === "RE5") invitedTrack = stashed;
+          window.localStorage.removeItem("re5-trackForSignIn");
+        } catch {
+          /* storage unavailable */
+        }
+        const data = await ensureProfile(fbUser, invitedTrack);
         if (cancelled) return;
 
         if (data.is_revoked) {

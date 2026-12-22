@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { addDoc, collection } from 'firebase/firestore';
+import { db } from '@/integrations/firebase/client';
 import { RE1Question } from '@/types/re1';
 
 export const useRE1Session = () => {
@@ -35,20 +36,21 @@ export const useRE1Session = () => {
         }
       });
 
-      const { data, error } = await supabase.from('re1_user_sessions').insert({
-        user_id: userId,
+      const payload = {
+        user_id: userId ?? null,
         session_type: type,
         completed_at: new Date().toISOString(),
+        created_at: new Date().toISOString(),
         total_questions: total,
         correct_answers: correct,
         score_percent: scorePercent,
         time_taken_secs: timeTakenSecs,
         answers,
         topic_breakdown: topicBreakdown,
-      }).select();
+      };
 
-      if (error) throw error;
-      return { data: data?.[0], error: null };
+      const ref = await addDoc(collection(db, 're1_user_sessions'), payload);
+      return { data: { id: ref.id, ...payload }, error: null };
     } catch (err: any) {
       console.error('Failed to save session:', err);
       return { data: null, error: err.message };

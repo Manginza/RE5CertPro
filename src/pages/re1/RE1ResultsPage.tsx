@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { supabase } from '@/integrations/supabase/client';
+import { doc, getDoc } from 'firebase/firestore';
+import { db } from '@/integrations/firebase/client';
 import { RE1ResultsSummary } from '@/components/re1/RE1ResultsSummary';
 import { RE1QuestionCard } from '@/components/re1/RE1QuestionCard';
 import { RE1TopNav } from '@/components/re1/RE1TopNav';
@@ -55,24 +56,22 @@ const RE1ResultsPage = () => {
         setLoading(false);
       } else if (sessionId) {
         try {
-          const { data, error: sbError } = await supabase
-            .from('re1_user_sessions')
-            .select('*')
-            .eq('id', sessionId)
-            .single();
-            
-          if (sbError) throw sbError;
-          setSession(data as RE1UserSession);
-          
-          // Fetch questions answered in this session
+          const sessionSnap = await getDoc(doc(db, 're1_user_sessions', sessionId));
+          if (!sessionSnap.exists()) throw new Error('Session not found.');
+          const data = { id: sessionSnap.id, ...sessionSnap.data() } as RE1UserSession;
+          setSession(data);
+
+          // Fetch questions answered in this session. qIds can exceed Firestore's
+          // `in` limit (a mock exam is ~80), so fetch each by id in parallel.
           const qIds = Object.keys(data.answers);
           if (qIds.length > 0) {
-            const { data: qData, error: qError } = await supabase
-              .from('re1_questions')
-              .select('*')
-              .in('id', qIds);
-            if (qError) throw qError;
-            setQuestions(qData as RE1Question[]);
+            const qSnaps = await Promise.all(
+              qIds.map((id) => getDoc(doc(db, 're1_questions', id))),
+            );
+            const qData = qSnaps
+              .filter((s) => s.exists())
+              .map((s) => ({ id: s.id, ...s.data() }) as RE1Question);
+            setQuestions(qData);
           }
         } catch (err: any) {
           setError(err.message);

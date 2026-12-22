@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
+import { collection, getDocs } from "firebase/firestore";
+import { db } from "@/integrations/firebase/client";
 import type { DKTopic, DKSimulator } from "@/types/deeperKnowledge";
 import { useDKProgress } from "@/hooks/useDKProgress";
 
@@ -36,15 +37,18 @@ function TopicList() {
 
   useEffect(() => {
     (async () => {
-      const { data, error } = await supabase
-        .from("dk_topics")
-        .select("*")
-        .order("sort_order", { ascending: true });
-      if (error) {
+      try {
+        const snap = await getDocs(collection(db, "dk_topics"));
+        const list = snap.docs.map(
+          (d) => ({ ...(d.data() as DKTopic), id: d.id }) as DKTopic,
+        );
+        // Sort client-side (Firestore has no server-side order here).
+        list.sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+        setTopics(list);
+      } catch (error) {
         console.error("Failed to load topics:", error);
         setError("Failed to load topics. Please try again.");
       }
-      else setTopics((data as unknown as DKTopic[]) ?? []);
     })();
   }, []);
 
@@ -175,17 +179,18 @@ function TopicView({ slug }: { slug: string }) {
 
   useEffect(() => {
     (async () => {
-      const { data, error } = await supabase.from("dk_topics").select("*");
-      if (error) {
-        console.error("Failed to load topic:", error);
-        setError("Failed to load topic. Please try again.");
-      }
-      else {
-        const list = (data as unknown as DKTopic[]) ?? [];
+      try {
+        const snap = await getDocs(collection(db, "dk_topics"));
+        const list = snap.docs.map(
+          (d) => ({ ...(d.data() as DKTopic), id: d.id }) as DKTopic,
+        );
         setAllTopics(list);
         const found = list.find((t) => t.slug === slug);
         setTopic(found ?? null);
         if (!found) setError("Topic not found.");
+      } catch (error) {
+        console.error("Failed to load topic:", error);
+        setError("Failed to load topic. Please try again.");
       }
     })();
   }, [slug]);

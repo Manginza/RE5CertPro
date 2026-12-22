@@ -91,8 +91,14 @@ Plus `storage.rules` if any uploads are added later.
    `user.id`, `profile.exam_track`). Builds + type-checks clean; app runs, Firebase inits with
    no errors. *Remaining:* AdminPage's magic-link invite (`signInWithOtp`) is still Supabase —
    moves in Phase 3. Live sign-in needs the console providers enabled (below).
-3. **Core quiz** — `user_profiles`, `re1_questions`, `re1_user_sessions`,
-   `re1_user_question_history`, `dk_topics` hooks/pages → Firestore; seed questions.
+3. **Core quiz** ✅ — `useRE1Questions`, `useRE1Session`, `RE1LessonBlock`
+   (quiz + `re1_user_question_history` upserts, batched, doc id `{uid}_{qid}`),
+   `RE1ResultsPage`, `DeeperKnowledge` (`dk_topics`), `AdminPage` (`user_profiles`
+   list + revoke + Firebase **email-link invite**, completion wired into
+   `ClaudeAuth`) all on Firestore. Two-`in` Supabase queries → fetch-active-then-
+   filter-client-side (no composite indexes). Builds + type-checks clean; pages
+   render (empty until the bank is seeded in Phase 5). Email-link invite needs
+   **Email link sign-in** enabled in the console.
 4. **Forum** — the 11 forum tables + moderator rules (hardest; do last).
 5. **Rules + data import + verify**, then cut the live site over (env + deploy).
 

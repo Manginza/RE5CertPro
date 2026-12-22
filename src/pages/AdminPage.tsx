@@ -10,7 +10,9 @@ import {
   Mail,
 } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { collection, doc, getDocs, updateDoc } from "firebase/firestore";
+import { sendSignInLinkToEmail } from "firebase/auth";
+import { auth, db } from "@/integrations/firebase/client";
 import { useClaudeAuth, type ExamTrack, type UserProfile } from "@/ClaudeAuth";
 import { isAdminEmail, useIsAdmin } from "@/lib/admin";
 import { Badge } from "@/components/ui/badge";
@@ -36,18 +38,18 @@ const AdminPage = () => {
     if (!isAdmin) return;
     let cancelled = false;
     (async () => {
-      const { data, error } = await supabase
-        .from("user_profiles")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      if (cancelled) return;
-      if (error) {
-        setError(error.message);
-        return;
+      try {
+        const snap = await getDocs(collection(db, "user_profiles"));
+        if (cancelled) return;
+        const list = snap.docs.map((d) => d.data() as UserProfile);
+        // Newest first (client-side sort).
+        list.sort((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? ""));
+        setUsers(list);
+        setError(null);
+      } catch (err) {
+        if (cancelled) return;
+        setError(err instanceof Error ? err.message : "Failed to load users.");
       }
-      setUsers((data ?? []) as UserProfile[]);
-      setError(null);
     })();
     return () => {
       cancelled = true;
@@ -207,16 +209,21 @@ const InviteUserCard: React.FC<{ onInvited: () => void }> = ({ onInvited }) => {
     setSubmitting(true);
     try {
       const redirectTo = `${window.location.origin}/`;
-      const { error } = await supabase.auth.signInWithOtp({
-        email,
-        options: {
-          emailRedirectTo: redirectTo,
-          shouldCreateUser: true,
-          data: { exam_track: examTrack },
-        },
+      // Firebase email-link (passwordless) sign-in — the equivalent of the old
+      // Supabase magic link. Creates the account on first click. The intended
+      // track is stashed so the completion step on this device can apply it;
+      // cross-device, the invitee just picks their track on first sign-in.
+      await sendSignInLinkToEmail(auth, email, {
+        url: redirectTo,
+        handleCodeInApp: true,
       });
-      if (error) throw error;
-      toast.success(`Magic-link invitation sent to ${email}.`);
+      try {
+        window.localStorage.setItem("re5-emailForSignIn", email);
+        window.localStorage.setItem("re5-trackForSignIn", examTrack);
+      } catch {
+        // storage unavailable — non-fatal
+      }
+      toast.success(`Sign-in link sent to ${email}.`);
       setEmail("");
       setOpen(false);
       onInvited();
@@ -331,14 +338,10 @@ const UserTable: React.FC<{
     }
     setPendingId(u.user_id);
     try {
-      const { error } = await supabase
-        .from("user_profiles")
-        .update({
-          is_revoked: !u.is_revoked,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("user_id", u.user_id);
-      if (error) throw error;
+      await updateDoc(doc(db, "user_profiles", u.user_id), {
+        is_revoked: !u.is_revoked,
+        updated_at: new Date().toISOString(),
+      });
       toast.success(
         u.is_revoked
           ? `${u.email} has been restored.`
