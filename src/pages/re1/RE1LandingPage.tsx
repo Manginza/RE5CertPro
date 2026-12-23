@@ -100,6 +100,12 @@ const RE1LandingPage = () => {
           >
             Take 150m Mock Exam
           </Link>
+          <Link
+            to="/re1/readiness"
+            className="flex min-h-12 items-center justify-center rounded-xl border border-border px-6 py-4 text-center font-bold text-foreground"
+          >
+            Unseen readiness mock
+          </Link>
         </div>
 
         {/* Footer Info */}

@@ -69,7 +69,8 @@ const sections = [
 • Responsible for managing or overseeing the rendering of financial services
 • Must be approved by the FSCA before the FSP can operate
 • Must meet fit and proper requirements
-• Must pass RE1 (the regulatory examination for key individuals)
+• Must pass RE1 before FSCA approval as a Key Individual (BN 194 s26(6)) — there is no 2-year supervision window for KI approval
+• Needs at least 1 year of management or oversight experience; that experience lapses after 5 consecutive years of inactivity
 
 **Exam Tip:** Representatives do NOT hold their own licence. They are authorised to render services ON BEHALF of a licensed FSP. The FSP is responsible for the conduct of its representatives.`
       },
@@ -105,7 +106,7 @@ const sections = [
       },
       {
         title: "3.3 Continuous Professional Development (CPD)",
-        content: `• Minimum of 6 CPD hours per year (as per current requirements)
+        content: `• CPD cycle runs 1 June–31 May: 6 hours for a single subclass, 12 hours for more than one subclass in one class, and 18 hours for more than one class of business
 • Must be relevant to the financial services rendered
 • Records of CPD activities must be maintained
 • CPD is part of the competence pillar of fit and proper requirements`
@@ -116,12 +117,14 @@ const sections = [
       },
       {
         title: "3.5 Supervision",
-        content: `A representative who does not yet meet all fit and proper requirements (e.g., has not yet passed RE5) may render financial services only under supervision of a duly qualified person.
+        content: `A representative who does not yet meet competence requirements may render financial services only under supervision in terms of FSCA FAIS Notice 86 of 2018. A written supervision agreement must be in place before services are rendered.
 
-• The supervisor is responsible for overseeing all services rendered
-• All advice must be reviewed by the supervisor before being given to the client
-• Records of supervision must be maintained for 5 years
-• Supervision ends when the representative meets all fit and proper requirements`
+• Class of business training: 12 months from DOFA
+• RE5: 24 months from DOFA
+• Recognised qualification: 6 years (72 months) from DOFA
+• Product-specific training must be completed before rendering services in that product, except for Category II, IIA and III
+• Honesty and integrity cannot be gained under supervision
+• The supervisor reviews services; records of supervision are kept for 5 years`
       }
     ]
   },
@@ -197,7 +200,7 @@ Both practices are prohibited under the Code of Conduct and constitute misconduc
 
 • Accessible to clients
 • Communicated to clients at or before the commencement of the relationship
-• Able to resolve complaints within 15 business days
+• Give the FSP six weeks to address the complaint before Ombud referral
 • Recorded and maintained for 5 years`
       },
       {
@@ -208,7 +211,7 @@ Both practices are prohibited under the Code of Conduct and constitute misconduc
 | Who can complain | Any client who has suffered financial loss or prejudice |
 | Prerequisites | Must first lodge with FSP; FSP has 6 weeks (reasonable opportunity) to resolve before Ombud referral is permissible |
 | Time limit | Within 3 years of becoming aware of the complaint |
-| Maximum award | R800,000 compensation to the complainant |
+| Maximum award | R3,500,000 for complaints received on or after 1 July 2024 (Rule 4(1)(e)); R800,000 applied only before that date |
 | Cost | Free to complainants |
 | Appeals | To the Financial Services Tribunal or High Court |`
       },
@@ -216,7 +219,26 @@ Both practices are prohibited under the Code of Conduct and constitute misconduc
         title: "5.3 What the Ombud Cannot Do",
         content: `• Prosecute criminal offences
 • Handle disputes purely about contract terms (not related to FAIS conduct)
-• Award damages above R800,000 (though they can refer to court)`
+• Award damages above R3,500,000 unless the complainant abandons the excess in writing or the respondent agrees in writing to the limit being exceeded`
+      },
+      {
+        title: "5.4 Section 14 Debarment",
+        content: `Guidance Notice 1 of 2019 requires all three section 14(3)(a) pre-debarment steps:
+• Adequate written notice of intention, grounds, reasons and terms
+• A written debarment policy and procedure
+• A reasonable opportunity to respond
+
+Debarment is separate from labour disciplinary findings. After resignation, the FSP still has 6 months to debar (s14(5)). Notify the FSCA within 5 days with the Debarment Notification Form and within 15 days with the detailed grounds. A Financial Services Tribunal application under FSR Act s230 (within 30/60 days) does not suspend the debarment unless a stay is granted under s231.
+
+Educational exam-preparation guidance only—verify binding obligations against current FSCA Gazettes and your Compliance Officer.`
+      },
+      {
+        title: "5.5 Compliance Officer and COFI boundary",
+        content: `A Compliance Officer is mandatory if the FSP has more than one Key Individual or at least one representative (FAIS s17 and BN 127 of 2010). Phase I of the CO regulatory exam lapses after 12 months without Phase II.
+
+The COFI Bill is a proposed future framework. Do not treat proposed COFI provisions as currently testable FAIS exam law.
+
+Educational exam-preparation guidance only—verify binding obligations against current FSCA Gazettes and your Compliance Officer.`
       }
     ]
   },
@@ -249,9 +271,12 @@ Both practices are prohibited under the Code of Conduct and constitute misconduc
         title: "6.4 Reporting Obligations",
         content: `| Report Type | Trigger |
 |-------------|---------|
-| Cash Threshold Report (CTR) | Cash transactions of R49,999.99 or more (i.e. R50,000+) must be reported to FIC |
-| Suspicious Transaction Report (STR) | Any transaction suspected to be related to money laundering or crime |
-| Terrorist Property Report (TPR) | Property owned by or associated with a terrorist organisation |`
+| Cash Threshold Report (CTR) | Cash above R49,999.99 (R50,000+) reported within 3 business days (s28) |
+| Suspicious Transaction Report (STR) | Suspicion reported within 15 business days (s29) |
+| Terrorist Property Report (TPR) | Freeze immediately and report within 5 business days (s28A) |
+| Record-keeping | 5 years (s23); the clock starts when the relationship ends, a single transaction is concluded, or the records are created, depending on the record type |
+| Admin sanctions | Up to R10 million for a natural person and R50 million for a legal person (s45C(3)(e)) |
+| Criminal penalty | Up to R100 million or 15 years |`
       },
       {
         title: "6.5 Key Prohibitions",
@@ -493,7 +518,7 @@ Both practices are prohibited under the Code of Conduct and constitute misconduc
         content: `1. Disclosure requirements (initial and ongoing)
 2. Needs analysis and suitability of advice
 3. Record of advice — what it must contain and how long to keep it
-4. Complaints process — internal (15 business days target; 6 weeks before Ombud referral) and the FAIS Ombud (R800,000 cap)
+4. Complaints process — 6 weeks for the FSP to address the complaint, then the FAIS Ombud (R3,500,000 cap from 1 July 2024)
 5. Fit and proper requirements — all five pillars
 6. FICA — CDD, reporting obligations, tipping off
 7. Conflict of interest — disclosure and management policy
@@ -507,9 +532,9 @@ Both practices are prohibited under the Code of Conduct and constitute misconduc
 |--------|-------------------|
 | 5 years | Minimum period to keep records (FAIS) |
 | 5 years | Minimum period to keep records (FICA after relationship ends) |
-| 15 business days | Internal complaint resolution period |
+| 6 weeks | Internal window before FAIS Ombud referral |
 | 3 years | Time limit to lodge complaint with FAIS Ombud |
-| R800,000 | Maximum FAIS Ombud compensation award |
+| R3,500,000 | Maximum FAIS Ombud compensation award from 1 July 2024 (R800,000 was the historical cap) |
 | 66% | RE5 pass mark |
 | 27.5% | Maximum retirement fund contribution deduction |
 | R36,000 | Annual TFSA contribution limit |
@@ -518,7 +543,7 @@ Both practices are prohibited under the Code of Conduct and constitute misconduc
 | 20% | Estate duty rate (up to R30m dutiable estate) |
 | 15% | Standard VAT rate |
 | R49,999.99 | FICA cash threshold reporting amount (R50,000 or more) |
-| 6 CPD hours | Minimum annual CPD requirement |`
+| 6 / 12 / 18 hours | CPD hours per 1 June–31 May cycle, depending on subclasses and classes of business |`
       },
       {
         title: "12.5 Common Pitfalls",

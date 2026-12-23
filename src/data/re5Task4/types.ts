@@ -74,6 +74,16 @@ export interface Lesson {
   playlist?: { listId: string; index: number };
   /** Bullet-list of core concepts the video covers, shown above the player */
   coreConcepts: string[];
+  /** Exact statutory anchor for the qualifying criterion */
+  statutoryAnchor?: string;
+  /** Plain-language statement of the rule */
+  plainLanguageRule?: string;
+  /** When the relevant statutory clock starts */
+  clockStarts?: string;
+  /** Practical South African financial-services scenario */
+  scenario?: string;
+  /** Common Moonstone exam trap */
+  moonstoneTrap?: string;
   /** 5-question quiz: 1×L1, 1×L2, 2×L3, 1×L4 */
   quiz: Quiz;
 }

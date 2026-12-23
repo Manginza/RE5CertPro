@@ -18,6 +18,9 @@ import { re5Task4Lessons } from "@/data/re5Task4";
 import { re5OtherTaskLessons } from "@/data/re5OtherTasks";
 import { re5SupplementaryLessons } from "@/data/re5Supplementary";
 import { re1Lessons } from "@/data/re1Course";
+import { re1QualifyingCriteria } from "@/data/re1Course/qualifyingCriteria";
+import { re5UnseenQuestions, RE5_UNSEEN_IDS } from "@/data/re5UnseenReadiness";
+import { re1UnseenQuestions, RE1_UNSEEN_IDS } from "@/data/re1UnseenReadiness";
 import type { Lesson } from "@/data/re5Task4/types";
 
 /* ────────────────────────────────────────────────────────────────────────── */
@@ -67,10 +70,10 @@ interface MockQuestion {
 const mock = mockExamQuestions as MockQuestion[];
 
 describe("RE5 mock-exam bank", () => {
-  it("has 325 questions with unique sequential coverage", () => {
-    expect(mock.length).toBe(325);
+  it("has 337 questions with unique sequential coverage", () => {
+    expect(mock.length).toBe(337);
     const ids = new Set(mock.map((q) => q.id));
-    expect(ids.size).toBe(325);
+    expect(ids.size).toBe(337);
   });
 
   it("every question is structurally valid", () => {
@@ -238,13 +241,13 @@ describe.each(lessonSets)("$name lessons", ({ lessons }) => {
 });
 
 describe("RE5 course totals", () => {
-  it("covers all 8 RE5 tasks across the lesson sets", () => {
-    // Task 4 via the deep-dive set; tasks 1,2,3,5,6,7,8 via the coverage set.
-    const coverageIds = re5OtherTaskLessons.map((l) => l.id).join(",");
-    for (const t of [1, 2, 3, 5, 6, 7, 8]) {
-      expect(coverageIds, `Task ${t} lesson present`).toContain(`RE5-Task${t}`);
-    }
-    expect(re5Task4Lessons).toHaveLength(14); // QC1–QC14
+  it("covers all 47 RE5 qualifying criteria", () => {
+    expect(re5Task4Lessons).toHaveLength(14);
+    expect(re5OtherTaskLessons).toHaveLength(33);
+    expect(re5Task4Lessons.length + re5OtherTaskLessons.length).toBe(47);
+    expect(re5Task4Lessons.map((l) => l.id)).toEqual(
+      expect.arrayContaining(["Task 4(QC5)", "Task 4(QC6)", "Task 4(QC12)"]),
+    );
   });
 });
 
@@ -289,6 +292,9 @@ describe("RE1 course lessons", () => {
         ).toBe(true);
       }
       expect(l.coreConcepts.length, `${l.id} coreConcepts`).toBeGreaterThanOrEqual(3);
+      if (l.taskNumber === 2) {
+        expect(l.topicTags).toContain("medical_schemes_act");
+      }
       expect(l.statutoryRefs.length, `${l.id} statutoryRefs`).toBeGreaterThanOrEqual(1);
     }
   });
@@ -302,5 +308,43 @@ describe("RE1 course lessons", () => {
         `${l.id} references the superseded R24,999.99 threshold`,
       ).toBe(false);
     }
+  });
+});
+
+describe("statutory currency and assessment isolation", () => {
+  it("keys the current Ombud cap at R3,500,000 and treats R800,000 as historical", () => {
+    const q43 = mock.find((q) => q.id === 43)!;
+    expect(q43.options[q43.answer]).toMatch(/R3,500,000/);
+    const explanation = (mockExamExplanations as Record<number, { correct: string }>)[43].correct;
+    expect(explanation).toMatch(/R3,500,000/);
+    expect(explanation).toMatch(/1 July 2024|historical/i);
+  });
+
+  it("keeps debarment notification timing consistent at 5 days for the form", () => {
+    const q256 = mock.find((q) => q.id === 256)!;
+    const q316 = mock.find((q) => q.id === 316)!;
+    expect(q256.options[q256.answer]).toMatch(/5 days/);
+    expect(q316.options[q316.answer]).toMatch(/5 days/);
+  });
+
+  it("maps key-individual questions to RE5 Task 3", () => {
+    const ki = mock.find((q) => q.id === 13)!;
+    expect(getMetadata(ki).taskId).toBe(3);
+    expect(mock.some((q) => getMetadata(q).taskId === 3)).toBe(true);
+  });
+
+  it("keeps unseen readiness banks isolated from practice IDs", () => {
+    expect(re5UnseenQuestions).toHaveLength(50);
+    expect(re1UnseenQuestions).toHaveLength(80);
+    const practiceIds = new Set(mock.map((q) => q.id));
+    for (const id of RE5_UNSEEN_IDS) {
+      expect(practiceIds.has(id)).toBe(false);
+    }
+    expect(new Set(RE1_UNSEEN_IDS).size).toBe(80);
+    expect(re1UnseenQuestions.every((q) => (q.question_number ?? 0) >= 3000)).toBe(true);
+  });
+
+  it("stores all 144 RE1 qualifying criteria", () => {
+    expect(re1QualifyingCriteria).toHaveLength(144);
   });
 });

@@ -16,7 +16,7 @@ export const RE1ResultsSummary: React.FC<Props> = ({
   timeTakenSecs, 
   topicBreakdown 
 }) => {
-  const isPass = scorePercent >= 65;
+  const isPass = totalQuestions >= 80 ? correctAnswers >= 52 : scorePercent >= 65;
 
   const formatTime = (seconds: number) => {
     const h = Math.floor(seconds / 3600);

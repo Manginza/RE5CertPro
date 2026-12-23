@@ -31,7 +31,25 @@ const TOPIC_TO_TASK = {
   "Supervision": 8,
   "Scenarios": 8,
   "Financial Products": 1,
+  "Insurance Principles": 1,
+  "Investment Principles": 1,
+  "Long-term Insurance": 1,
+  "Short-term Insurance": 1,
+  "CIS": 1,
+  "Retirement": 1,
+  "Securities": 1,
+  "Financial Planning": 1,
+  "Regulation": 1,
+  "POPIA": 4,
+  "Taxation": 1,
+  "Consumer Protection": 4,
+  "Key Individual": 3,
   "Mixed": 1,
+};
+
+// Question-level overrides where the topic label is too coarse.
+const ID_TO_TASK = {
+  13: 3, 14: 3, 17: 3, 268: 3, 283: 3, 298: 3, 332: 3,
 };
 
 const TOPIC_TO_CITATION = {
@@ -50,6 +68,19 @@ const TOPIC_TO_CITATION = {
   "Supervision": "BN 194/2017 — Supervision",
   "Scenarios": "FAIS Act & GCOC",
   "Financial Products": "FAIS Act s 1 — Financial Product",
+  "Insurance Principles": "FAIS Act s 1 — Financial Product",
+  "Investment Principles": "FAIS Act s 1 — Financial Product",
+  "Long-term Insurance": "Long-term Insurance Act; FAIS Act s 1",
+  "Short-term Insurance": "Short-term Insurance Act; FAIS Act s 1",
+  "CIS": "Collective Investment Schemes Control Act; FAIS Act s 1",
+  "Retirement": "Pension Funds Act; FAIS Act s 1",
+  "Securities": "Financial Markets Act; FAIS Act s 1",
+  "Financial Planning": "FAIS Act s 1; GCOC s 8",
+  "Regulation": "FSR Act 9 of 2017",
+  "POPIA": "Protection of Personal Information Act 4 of 2013",
+  "Taxation": "Income Tax Act — product context under FAIS",
+  "Consumer Protection": "General Code of Conduct; FAIS Act",
+  "Key Individual": "FAIS Act s 1",
   "Mixed": "FAIS Act / FSR Act",
 };
 
@@ -138,16 +169,31 @@ const EXPLICIT = {
   323: { level: 4, style: "Scenario" },
   324: { level: 4, style: "Scenario" },
   325: { level: 4, style: "Scenario" },
+  326: { level: 1, style: "Direct" },
+  327: { level: 2, style: "Direct" },
+  328: { level: 2, style: "Direct" },
+  329: { level: 1, style: "Direct" },
+  330: { level: 1, style: "Direct" },
+  331: { level: 2, style: "Negative" },
+  332: { level: 1, style: "Direct" },
+  333: { level: 2, style: "Direct" },
+  334: { level: 4, style: "Sequencing" },
+  335: { level: 2, style: "Incomplete" },
+  336: { level: 2, style: "Direct" },
+  337: { level: 1, style: "Direct" },
 };
 
-// Heuristic complexity assignment for IDs 1-250 to roughly mirror FSCA 30/40/20/10.
-// Uses id % 10 buckets so the spread stays even across topics.
-function defaultComplexity(id) {
-  const m = id % 10;
-  if (m <= 2) return 1; // 30%
-  if (m <= 6) return 2; // 40%
-  if (m <= 8) return 3; // 20%
-  return 4;             // 10%
+// Bloom classification for items without an explicit level.
+// Replaces the previous id-modulo heuristic.
+function defaultComplexity(question) {
+  const text = `${question.q || ""}`.toLowerCase();
+  if (/\bi\./.test(question.q || "") && /\bii\./.test(question.q || "")) return 4;
+  if (/arrange|sequence|in which order/.test(text)) return 4;
+  if (/scenario|which (statement|action|analysis) is the most/.test(text)) return 3;
+  if (/\b(best|most|least)\b/.test(text)) return 3;
+  if (/\b(why|purpose|because|difference|distinguish)\b/.test(text)) return 2;
+  if (/\b(what does|what is|which act|how many|who is|when was)\b/.test(text)) return 1;
+  return 2;
 }
 
 function defaultStyle(question) {
@@ -155,15 +201,16 @@ function defaultStyle(question) {
   if (text.includes(" not ") || text.includes("except") || text.includes("least appropriate")) return "Negative";
   if (text.includes("\ni.") || text.includes("i. ") && text.includes("ii.")) return "RomanNumeral";
   if (text.includes("most ") || text.includes("best ") || text.includes("least ")) return "MostBestLeast";
+  if (/:\s*$/.test(question.q || "") || /_{3,}/.test(question.q || "")) return "Incomplete";
   if (text.match(/\b[A-Z][a-z]+ (has|wants|nominated|received|lost|is)/)) return "Scenario";
   return "Direct";
 }
 
 export function getMetadata(question) {
   const explicit = EXPLICIT[question.id] || {};
-  const taskId = TOPIC_TO_TASK[question.topic] ?? 1;
+  const taskId = ID_TO_TASK[question.id] ?? TOPIC_TO_TASK[question.topic] ?? 1;
   const legislativeCitation = TOPIC_TO_CITATION[question.topic] ?? "FAIS Act 37 of 2002";
-  const complexityLevel = explicit.level ?? defaultComplexity(question.id);
+  const complexityLevel = explicit.level ?? defaultComplexity(question);
   const questionStyle = explicit.style ?? defaultStyle(question);
   return { taskId, complexityLevel, questionStyle, legislativeCitation };
 }

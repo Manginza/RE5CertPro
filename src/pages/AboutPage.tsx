@@ -53,7 +53,7 @@ export default function AboutPage() {
             Every question on the platform has been written to reflect the FSCA's four-level cognitive framework — from straightforward recall questions (Level 1) to multi-step scenario analysis (Level 4). Questions reference actual South African legislation: the FAIS Act 37 of 2002, FICA 38 of 2001, the General Code of Conduct (Board Notice 80 of 2003), the Fit and Proper Determination (Board Notice 194 of 2017), the FSR Act 9 of 2017, and POPIA 4 of 2013.
           </p>
           <p style={{ color: "#9fb4d6", fontSize: 16, lineHeight: 1.8, margin: "0 0 16px" }}>
-            Key figures and thresholds are kept current — including the FICA cash threshold (R49,999.99), the FAIS Ombud maximum award (R800,000), the correct RE5 pass mark (66%), and the CPD cycle dates (1 June to 31 May).
+            Key figures and thresholds are kept current — including the FICA cash threshold (R49,999.99), the FAIS Ombud maximum award (R3,500,000 from 1 July 2024), the correct RE5 pass mark (66%), and the CPD cycle dates (1 June to 31 May).
           </p>
           <p style={{ color: "#9fb4d6", fontSize: 16, lineHeight: 1.8, margin: 0 }}>
             The platform carries a disclaimer that content is educational and not a substitute for legal or compliance advice. Candidates should always verify current FSCA requirements directly.

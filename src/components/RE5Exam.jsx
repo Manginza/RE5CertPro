@@ -1,6 +1,13 @@
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { getMetadata, buildSmartExam, TASK_LABELS, LEVEL_LABELS, FSCA_DISTRIBUTION } from "@/data/questionMetadata";
+import { getMetadata, TASK_LABELS, LEVEL_LABELS } from "@/data/questionMetadata";
+import { trapQuestions, trapExplanations } from "@/data/re5TrapQuestions";
+import { assembleRE5Mock, assembleWeakDrill, excludeRE5Unseen } from "@/lib/exam/assemble";
+import { shuffleRE5Question } from "@/lib/exam/shuffle";
+import { createAttemptSeed } from "@/lib/exam/rng";
+import { RE5_MOCK, COMPLIANCE_DISCLAIMER } from "@/lib/exam/constants";
+import { loadMastery, persistMastery, recordAttempt, weakKeys } from "@/lib/exam/mastery";
+import { evaluateRE5Readiness } from "@/lib/exam/readiness";
 
 // --- Cross-session progress persistence (localStorage) ---
 const HISTORY_KEY = 're5pro-history';
@@ -24,7 +31,7 @@ function getWeakTaskIds(history) {
     });
   });
   return Object.entries(agg)
-    .filter(([, s]) => s.total >= 3 && Math.round((s.correct / s.total) * 100) < 70)
+    .filter(([, s]) => s.total >= 3 && Math.round((s.correct / s.total) * 100) < 75)
     .map(([tid]) => Number(tid));
 }
 
@@ -59,7 +66,7 @@ export const questions = [
   { id: 22, topic: "Fit & Proper", q: "The fit and proper requirements include which of the following pillars?", options: ["Honesty and integrity only", "Honesty, integrity, competence, operational ability, and financial soundness", "Competence and experience only", "Qualifications and experience only"], answer: 1 },
   { id: 23, topic: "Fit & Proper", q: "A representative who has been convicted of fraud:", options: ["Can still be approved if they have enough experience", "Fails the honesty and integrity requirement", "Must wait 5 years before reapplying", "Needs only a written apology to the FSCA"], answer: 1 },
   { id: 24, topic: "Fit & Proper", q: "Continuous Professional Development (CPD) is linked to which fit and proper requirement?", options: ["Financial soundness", "Operational ability", "Competence", "Honesty and integrity"], answer: 2 },
-  { id: 25, topic: "Fit & Proper", q: "What is the minimum CPD hours required per year for a representative under the current fit and proper requirements?", options: ["6 hours", "8 hours", "12 hours", "16 hours"], answer: 0 },
+  { id: 25, topic: "Fit & Proper", q: "Under Board Notice 194 of 2017, the CPD hours a representative must complete in the 1 June–31 May cycle depend on authorisation scope. Which statement is correct?", options: ["A flat 6 hours applies to every representative, regardless of subclasses or classes", "6 hours for a single subclass, 12 hours for more than one subclass in one class, and 18 hours for more than one class of business", "12 hours for every representative, with no pro-rata", "18 hours only for Key Individuals; representatives have no CPD duty"], answer: 1 },
   { id: 26, topic: "Fit & Proper", q: "Financial soundness as a fit and proper requirement means:", options: ["Having a minimum net worth of R1 million", "Not being insolvent and having adequate financial resources to conduct business", "Having a salary above a certain threshold", "Passing a credit check"], answer: 1 },
   { id: 27, topic: "Fit & Proper", q: "RE5 refers to the regulatory examination for:", options: ["Key individuals only", "Representatives", "Both key individuals and representatives", "FSP owners"], answer: 1 },
   { id: 28, topic: "Fit & Proper", q: "RE1 is the regulatory examination for:", options: ["Representatives", "Key individuals", "Compliance officers", "All financial services professionals"], answer: 1 },
@@ -81,8 +88,8 @@ export const questions = [
   // COMPLAINTS
   { id: 41, topic: "Complaints", q: "The FAIS Ombud handles complaints related to:", options: ["Criminal conduct by FSPs", "Contraventions of the FAIS Act or the Code of Conduct", "Banking disputes only", "Insurance premium disputes only"], answer: 1 },
   { id: 42, topic: "Complaints", q: "Before lodging a complaint with the FAIS Ombud, a client must first:", options: ["Approach the FSCA directly", "Lodge the complaint with the FSP and allow them to resolve it", "Consult a lawyer", "Wait 12 months"], answer: 1 },
-  { id: 43, topic: "Complaints", q: "The FAIS Ombud can award compensation to a claimant of up to:", options: ["R100,000", "R500,000", "R800,000", "R1,000,000"], answer: 2 },
-  { id: 44, topic: "Complaints", q: "How many days does an FSP have to resolve an internal complaint before the client can approach the FAIS Ombud?", options: ["15 days", "30 days", "45 days", "60 days"], answer: 0 },
+  { id: 43, topic: "Complaints", q: "For complaints officially received on or after 1 July 2024, the FAIS Ombud may award compensation of up to:", options: ["R800,000", "R1,000,000", "R3,500,000", "R8,000,000"], answer: 2 },
+  { id: 44, topic: "Complaints", q: "Before the FAIS Ombud may consider a complaint, the respondent must have failed to address it satisfactorily within:", options: ["15 days of receipt", "30 days of receipt", "6 weeks of receipt", "6 months of receipt"], answer: 2 },
   { id: 45, topic: "Complaints", q: "Which of the following scenarios would qualify as a 'complaint' in terms of the FAIS Act?", options: ["A client asking for a product brochure", "A client expressing dissatisfaction about advice that caused them financial loss", "A client requesting a lower premium", "A client asking to change their beneficiary"], answer: 1 },
   { id: 46, topic: "Complaints", q: "Which of the following is NOT a function of the FAIS Ombud?", options: ["Investigating complaints", "Awarding compensation", "Mediating disputes", "Prosecuting criminal cases"], answer: 3 },
   { id: 47, topic: "Complaints", q: "The FAIS Ombud's service is:", options: ["Paid by the complainant", "Free to complainants", "Available only to corporate clients", "Funded by insurance premiums"], answer: 1 },
@@ -117,7 +124,7 @@ export const questions = [
   // SUPERVISION OF REPRESENTATIVES
   { id: 71, topic: "Supervision", q: "A new representative who is not yet fit and proper may only render financial services:", options: ["Independently with client consent", "Under supervision of a duly qualified representative or key individual", "After passing all examinations", "With special FSCA permission"], answer: 1 },
   { id: 72, topic: "Supervision", q: "The supervisor of a representative under supervision is responsible for:", options: ["The representative's personal finances", "Overseeing and guiding the representative's rendering of financial services", "Doing all the work for the representative", "Filing tax returns for the representative"], answer: 1 },
-  { id: 73, topic: "Supervision", q: "For how long can a representative operate under supervision?", options: ["Indefinitely", "For a period determined by the FSCA until they meet all fit and proper requirements", "Maximum 1 year", "Maximum 2 years"], answer: 1 },
+  { id: 73, topic: "Supervision", q: "Under FSCA FAIS Notice 86 of 2018, which supervision deadline set is correct?", options: ["Class of business training 6 months; RE5 12 months; qualification 2 years", "Class of business training 12 months; RE5 24 months; recognised qualification 6 years", "All competence requirements must be met within 12 months, including honesty and integrity", "Supervision may continue indefinitely if the FSP renews the agreement annually"], answer: 1 },
   { id: 74, topic: "Supervision", q: "While under supervision, a representative's services must be:", options: ["Provided for free to clients", "Checked and confirmed by the supervisor before they are rendered to clients", "Only telephonic", "Limited to one product category"], answer: 1 },
   { id: 75, topic: "Supervision", q: "An FSP must keep records of supervision activities for:", options: ["1 year", "3 years", "5 years", "7 years"], answer: 2 },
 
@@ -341,8 +348,8 @@ export const questions = [
   { id: 253, topic: "FAIS Act", q: "How many multiple-choice questions are contained in the official RE5 exam?", options: ["30", "50", "60", "80"], answer: 1 },
   { id: 254, topic: "Record Keeping", q: "Under the FAIS Act, how long must an FSP keep records of financial advice provided?", options: ["2 years", "3 years", "5 years", "10 years"], answer: 2 },
   { id: 255, topic: "FICA & AML", q: "What is the primary objective of the Financial Intelligence Centre Act (FICA)?", options: ["To regulate interest rates", "To combat money laundering and terrorist financing", "To license banks", "To provide consumer credit"], answer: 1 },
-  { id: 256, topic: "FSCA & Regulation", q: "Within how many days must an FSP notify the Authority of the debarment of a representative?", options: ["5 days", "14 days", "15 days", "30 days"], answer: 2 },
-  { id: 257, topic: "Complaints", q: "What is the maximum monetary award the FAIS Ombud can grant (excluding interest and costs)?", options: ["R200,000", "R400,000", "R800,000", "R1,000,000"], answer: 2 },
+  { id: 256, topic: "FSCA & Regulation", q: "After a section 14(1) debarment, within how many days must the FSP submit the prescribed Debarment Notification Form to the FSCA?", options: ["Immediately on the day of debarment", "Within 5 days", "Within 15 days", "Within 30 days"], answer: 1 },
+  { id: 257, topic: "Complaints", q: "What is the maximum monetary award the FAIS Ombud can grant (excluding interest and costs) for a complaint received on or after 1 July 2024?", options: ["R800,000", "R1,000,000", "R3,500,000", "R5,000,000"], answer: 2 },
   { id: 258, topic: "FAIS Act", q: "How many core tasks define the qualifying criteria for the RE5 examination?", options: ["4", "6", "8", "12"], answer: 2 },
   { id: 259, topic: "FSCA & Regulation", q: "Which regulatory model divides oversight between market conduct (FSCA) and financial soundness (PA)?", options: ["Single Peak", "Twin Peaks", "Triple Crown", "Sectoral Model"], answer: 1 },
   { id: 260, topic: "Fit & Proper", q: "The 'Date of First Appointment' (DOFA) is used to calculate the deadline for which requirement?", options: ["Annual leave", "CPD cycles", "Regulatory competency", "Tax filings"], answer: 2 },
@@ -380,7 +387,7 @@ export const questions = [
   { id: 288, topic: "Scenarios", q: "John has 6 years of experience providing advice in London. He is now joining a local FSP. Can this experience be considered?", options: ["No, only local experience counts", "Yes, if it is in the same product subcategories", "No, experience must be from the last 2 years", "Only if he was supervised by an SA KI"], answer: 1 },
   { id: 289, topic: "Scenarios", q: "To ensure a client understands a product's risks, which action is most compliant?", options: ["Handing over a 50-page contract", "Providing written disclosure and verbally explaining key risks and costs", "Assuming the client is financially literate", "Only showing past performance graphs"], answer: 1 },
   { id: 290, topic: "Scenarios", q: "Which behavior is the LEAST appropriate for a representative during a consultation?", options: ["Explaining fees", "Keeping proper records", "Failing to disclose a conflict of interest", "Giving a disclosure document"], answer: 2 },
-  { id: 291, topic: "Scenarios", q: "Jane lost R1,000,000 due to misinformation. She wants the FAIS Ombud to handle the case. What must she do?", options: ["Sue the representative in civil court", "Abandon the amount exceeding R800,000 to fall within the Ombud's limit", "Pay a R100,000 filing fee", "She cannot use the Ombud for losses over R100,000"], answer: 1 },
+  { id: 291, topic: "Scenarios", q: "Jane lost R4,000,000 due to misinformation. She wants the FAIS Ombud to handle a complaint received after 1 July 2024. What must she do if she wants the Ombud to determine the complaint?", options: ["Sue the representative in civil court as a precondition", "Abandon in writing the amount exceeding R3,500,000, unless the respondent agrees in writing to the limit being exceeded", "Pay a R1,000 filing fee", "She cannot use the Ombud because the old R800,000 cap still applies"], answer: 1 },
   { id: 292, topic: "Scenarios", q: "Kevin nominated his son John as a beneficiary on a funeral policy. The policy fails to pay out. What are John's rights?", options: ["None, only the policyholder can complain", "He can pursue the complaint with the FAIS Ombud", "He must wait 5 years", "He must contact the SAPS"], answer: 1 },
   { id: 293, topic: "Scenarios", q: "A representative receives R10,000 in cash from a client for a premium. What must they do in accordance with the General Code of Conduct?", options: ["Deposit it into their personal account first", "Issue a written receipt immediately and ensure the funds are paid to the FSP or supplier promptly", "Keep it in a safe at home", "Wait until the end of the month to report it"], answer: 1 },
   { id: 294, topic: "Scenarios", q: "A representative fails to meet their CPD requirements for the current cycle. What is the impact?", options: ["Automatic imprisonment", "They must be removed from the register of representatives as they are no longer fit and proper", "They only need to pay a fine", "No impact if they have 10 years experience"], answer: 1 },
@@ -388,10 +395,10 @@ export const questions = [
 
   // LEVEL 4: ANALYSIS (5 Questions: 296-300)
   { id: 296, topic: "FAIS Advanced", q: "An FSP is updating its register. Which of the following should be included?\ni. John, the IT technician giving system advice.\nii. Sue, the receptionist filing documents.\niii. Dube, an accountant collecting premiums.\niv. Sally, an admin assistant deciding on claim payments.", options: ["i & iv only", "ii & iv only", "iv only", "i, ii, iii & iv"], answer: 2 },
-  { id: 297, topic: "FSCA & Regulation", q: "Arrange the following steps for the debarment of a representative in the correct legal sequence:\ni. Inform the representative of the intention to debar and the reasons.\nii. Give the representative a reasonable opportunity to make representations.\niii. Update the register and notify the FSCA within 15 days.\niv. Consider the representations and make a final decision.", options: ["i, ii, iii, iv", "i, ii, iv, iii", "ii, i, iv, iii", "iv, ii, i, iii"], answer: 1 },
+  { id: 297, topic: "FSCA & Regulation", q: "Arrange the section 14(3)(a) pre-debarment steps, followed by the post-decision notifications, in the correct legal sequence:\ni. Give adequate notice of the intention to debar and the grounds.\nii. Give a reasonable opportunity to make submissions.\niii. Consider the submissions and decide.\niv. Submit the Debarment Notification Form within 5 days and the detailed grounds within 15 days.", options: ["i, ii, iv, iii", "i, ii, iii, iv", "ii, i, iii, iv", "iii, i, ii, iv"], answer: 1 },
   { id: 298, topic: "FSP Licensing", q: "Which combination of duties belongs exclusively to the Key Individual?\ni. Overseeing the compliance function.\nii. Keeping client records for 5 years.\niii. Maintaining the register of representatives.\niv. Identifying suspicious transactions under FICA.", options: ["i & iii only", "ii & iv only", "i, ii, & iii only", "i & iv only"], answer: 0 },
   { id: 299, topic: "FAIS Act", q: "Which of the following actions fall under the ambit of the FAIS Act?\ni. A bank receiving a deposit in its capacity as a bank.\nii. A marketer placing an advertisement containing an investment opinion.\niii. An investment company holding a client's assets in safe custody.\niv. A representative urging a client to replace a life policy.", options: ["ii & iv only", "i, ii & iii only", "ii, iii & iv only", "i, ii, iii & iv"], answer: 0 },
-  { id: 300, topic: "Supervision", q: "Under which conditions may a representative work under supervision?\ni. They have entered into a supervision agreement with the FSP.\nii. The supervision period does not exceed the prescribed 6 years (or relevant product timeline).\niii. They have passed the RE5 exam.\niv. They are authorized by the FSP to render services under supervision.", options: ["i & ii only", "i, ii & iv only", "iii & iv only", "i, ii, iii & iv"], answer: 1 },
+  { id: 300, topic: "Supervision", q: "Under which conditions may a representative work under supervision?\ni. They have entered into a supervision agreement with the FSP.\nii. Class of business training is completed within 12 months, RE5 within 24 months, and the recognised qualification within 6 years of DOFA.\niii. Honesty and integrity may be acquired later under supervision.\niv. Product-specific training is completed before rendering services in that product, except for Category II, IIA and III FSPs.", options: ["i and ii only", "i, ii and iv only", "ii, iii and iv only", "i, ii, iii and iv"], answer: 1 },
 
   // ===== FRAMEWORK-CURRENT BATCH (Q301-Q325) =====
   // Added 2026 to align the bank with post-Twin-Peaks / post-BN 194 of 2017 /
@@ -401,7 +408,7 @@ export const questions = [
   { id: 303, topic: "FICA & AML", q: "A Cash Threshold Report (CTR) must be filed with the FIC within how many business days of the transaction?", options: ["1 business day", "3 business days", "7 business days", "15 business days"], answer: 1 },
   { id: 304, topic: "FICA & AML", q: "Under the FIC Act, the beneficial-ownership test for a juristic client identifies any natural person who, at a minimum, holds:", options: ["5% or more of the share capital", "25% or more of the voting rights or otherwise exercises effective control", "50% or more of the voting rights", "Any directorship"], answer: 1 },
   { id: 305, topic: "FICA & AML", q: "Section 29B of the FIC Act prohibits 'tipping off'. This means it is a criminal offence to:", options: ["Inform a client or third party that a suspicious-transaction report has been or will be filed", "Cooperate with the FIC during an investigation", "Apply enhanced due diligence to a high-risk client", "Maintain records of suspicious transactions"], answer: 0 },
-  { id: 306, topic: "Complaints", q: "The FAIS Ombud's monetary jurisdiction in respect of a single determination is capped at:", options: ["R250,000", "R500,000", "R800,000", "There is no monetary cap"], answer: 2 },
+  { id: 306, topic: "Complaints", q: "The FAIS Ombud's monetary jurisdiction in respect of a single determination for a complaint received on or after 1 July 2024 is capped at:", options: ["R800,000", "R1,000,000", "R3,500,000", "There is no monetary cap"], answer: 2 },
   { id: 307, topic: "Fit & Proper", q: "Under Board Notice 194 of 2017, the standard CPD cycle runs:", options: ["From 1 January to 31 December each year", "From 1 March to 28 February the following year", "From 1 June to 31 May the following year", "From the individual's Date of First Appointment anniversary"], answer: 2 },
 
   { id: 308, topic: "FSCA & Regulation", q: "Which statement best captures the role of the Financial Services Tribunal under the FSR Act?", options: ["It administers the FAIS Act day-to-day", "It hears applications for reconsideration of decisions taken by the financial-sector regulators", "It investigates client complaints in lieu of the FAIS Ombud", "It is the South African Reserve Bank's internal disciplinary body"], answer: 1 },
@@ -411,19 +418,20 @@ export const questions = [
   { id: 312, topic: "FAIS Advanced", q: "What is the principal distinction between a debarment under section 14 of the FAIS Act and a debarment order under section 153 of the FSR Act?", options: ["Section 14 is initiated by the FSP against its own (or former) representative; section 153 is issued by the FSCA against any natural person who has materially contravened a financial-sector law", "Section 14 applies only to KIs; section 153 applies only to representatives", "Section 14 is temporary; section 153 is permanent", "Section 14 is initiated by the Ombud; section 153 by the Tribunal"], answer: 0 },
   { id: 313, topic: "Complaints", q: "Following the FSP's final written rejection of a complaint, the complainant has how long to refer the matter to the FAIS Ombud?", options: ["6 weeks", "3 months", "6 months", "3 years"], answer: 2 },
 
-  { id: 314, topic: "FICA & AML", q: "A client walks in and proposes to invest R200,000 in cash. When asked for source-of-funds documentation, the client becomes evasive and walks out without completing the transaction. The representative forms a reasonable suspicion of money laundering. Which report is required?", options: ["A Cash Threshold Report (CTR) within 3 business days", "A Suspicious Activity Report (SAR) within 15 days of forming the suspicion", "A Suspicious Transaction Report (STR) within 15 days", "No report — the transaction never completed"], answer: 1 },
+  { id: 314, topic: "FICA & AML", q: "A client walks in and proposes to invest R200,000 in cash. When asked for source-of-funds documentation, the client becomes evasive and walks out without completing the transaction. The representative forms a reasonable suspicion of money laundering. Which report is required?", options: ["A Cash Threshold Report (CTR) within 3 business days", "A Suspicious Activity Report (SAR) within 15 business days of forming the suspicion", "A Suspicious Transaction Report (STR) within 15 business days", "No report — the transaction never completed"], answer: 1 },
   { id: 315, topic: "Supervision", q: "On 1 November 2025 a new representative is appointed under supervision, authorised across more than one class of business. The CPD cycle runs 1 June 2025 to 31 May 2026. Assuming no approved long-term absences, what is the correct pro-rated CPD target the representative must complete by 31 May 2026?", options: ["6 hours (full single-subclass base)", "9 hours (18 hours × 6/12)", "10.5 hours (18 hours × 7/12)", "18 hours (no pro-rata applies)"], answer: 2 },
   { id: 316, topic: "FAIS Advanced", q: "An FSP completes a formal debarment of a representative under section 14(1). Within how many days of the debarment must the FSP submit the prescribed Debarment Notification Form to the FSCA?", options: ["Immediately on the day of debarment", "Within 5 days", "Within 15 days", "Within 30 days"], answer: 1 },
   { id: 317, topic: "FAIS Advanced", q: "Following the section 14(1) debarment of a representative, by when must the FSP provide the FSCA with the detailed grounds and reasons for the debarment?", options: ["Immediately", "Within 5 days", "Within 15 days", "Within 30 days"], answer: 2 },
   { id: 318, topic: "FAIS Act", q: "A representative resigns on 1 March. On 1 June (3 months later) the FSP discovers the representative committed fraud while still employed. What is the FSP's correct course of action?", options: ["No action is required — the representative is gone", "Commence a section 14 debarment within the 6-month post-termination window provided the grounds existed during employment", "Refer the matter to the FAIS Ombud who will execute the debarment", "Wait for the FSCA to act under section 153"], answer: 1 },
   { id: 319, topic: "Complaints", q: "An FSP receives a written complaint on 10 October. Within what window must the FSP attempt to resolve the matter internally before the complainant becomes entitled to refer the dispute to the FAIS Ombud?", options: ["14 days", "30 calendar days", "6 weeks", "6 months"], answer: 2 },
   { id: 320, topic: "FICA & AML", q: "An onboarding screen returns an exact match between a prospective client and a name on the United Nations Security Council targeted financial sanctions (TFS) list. What is the correct course of action?", options: ["Ignore the match — UN lists are advisory only in South Africa", "Immediately freeze any related assets and proposed transactions, file a Terrorist Property Report (TPR) with the FIC, do not tip off the client, and continue to monitor", "Politely inform the client of the match so they may contest it", "Refund any deposit and close the relationship without further action"], answer: 1 },
-  { id: 321, topic: "FICA & AML", q: "Which of the following are correct in respect of FICA reporting?\ni. CTRs are filed within 3 business days for single cash transactions of R50,000 or more.\nii. STRs and SARs must be filed within 15 days of forming the suspicion.\niii. Section 29B prohibits tipping off the client or any third party.\niv. CTRs may be filed by the client directly to the FIC instead of the FSP.", options: ["i, ii and iii only", "i, ii, iii and iv", "i and iv only", "ii and iv only"], answer: 0 },
+  { id: 321, topic: "FICA & AML", q: "Which of the following are correct in respect of FICA reporting?\ni. CTRs are filed within 3 business days for single cash transactions of R50,000 or more.\nii. STRs and SARs must be filed within 15 business days of forming the suspicion.\niii. Section 29B prohibits tipping off the client or any third party.\niv. CTRs may be filed by the client directly to the FIC instead of the FSP.", options: ["i, ii and iii only", "i, ii, iii and iv", "i and iv only", "ii and iv only"], answer: 0 },
 
   { id: 322, topic: "FAIS Advanced", q: "Consider the following statements about post-debarment reappointment under the FAIS Act:\ni. Reappointment after an honesty/integrity debarment requires a minimum 12-month waiting period.\nii. Reappointment after a competence-only debarment (e.g. missing the RE5 deadline) is possible immediately once competence is achieved.\niii. The Authority must, in all cases, grant prior written consent before reappointment.\niv. Reappointment after honesty/integrity debarment also requires the appointing FSP to satisfy itself that the person has remediated their character and meets all fit-and-proper requirements.", options: ["i, ii and iv only", "i, iii and iv only", "ii, iii and iv only", "i, ii, iii and iv"], answer: 0 },
   { id: 323, topic: "Code of Conduct", q: "An FSP receives a tiered, volume-based override commission from a product supplier that scales upward as more business is placed with that supplier. The FSP discloses the override on its website. Six months later, 72% of all new client recommendations have been directed to that supplier. Which statement is the most accurate analysis?", options: ["Compliant — disclosure cures any conflict", "Disclosure on a website is sufficient regardless of recommendation patterns", "Non-compliant — concentration in recommendations indicates the conflict has not been adequately MITIGATED; disclosure alone does not discharge the duty to avoid or mitigate", "Non-compliant — all override commissions are prohibited under Board Notice 58"], answer: 2 },
   { id: 324, topic: "FICA & AML", q: "A representative conducts an urgent telephonic short-term policy sale at 16:45 on a Friday. The client incepts cover that day. The call is recorded. Three weeks later the client lodges a claim that is partially declined under an exclusion the client says was never explained. The FSP cannot locate the recording due to a system failure. Which is the most accurate regulatory analysis?", options: ["The claim must be paid in full because no recording exists", "The policy schedule alone is sufficient evidence of disclosure", "The FSP carries the evidentiary risk: without the recording or contemporaneous written confirmation, the FSP cannot prove the exclusion was disclosed and is exposed to remediation, regulatory criticism and reputational harm", "The FSP may reconstruct the recording from memory and present it as authentic"], answer: 2 },
   { id: 325, topic: "Scenarios", q: "An FSP discovers, mid-year, that one representative has been making only verbal disclosures, no call recordings have been maintained, and the representative has been routing internal complaints through a personal Gmail address. Which course of action best satisfies the FSP's regulatory duties under the General Code and section 14 / section 16 of the FAIS Act?", options: ["Reissue written disclosures to all affected clients, reroute complaints into a controlled FSP mailbox, retrain the representative, document the remediation in the compliance register, and assess whether section 14 debarment grounds exist — all without delay", "Wait for the FSCA on-site inspection to identify the failures", "Pay all affected clients a small refund without further investigation", "Instruct the representative to recreate the missing call recordings from memory"], answer: 0 },
+  ...trapQuestions,
 ];
 
 // Exported for the data-quality test suite (src/data/__tests__).
@@ -452,7 +460,7 @@ export const explanations = {
   22: { correct: "The five pillars are: Honesty and Integrity, Competence (which includes qualifications, RE exams, and CPD), Operational Ability, Financial Soundness, and Good Standing. All five must be demonstrated.", wrong: { 0: "Honesty and integrity alone is one pillar, not the full requirement.", 2: "Competence and experience are part of just one pillar.", 3: "Qualifications and experience fall within the competence pillar only." } },
   23: { correct: "A conviction for fraud directly fails the Honesty and Integrity pillar of the fit and proper requirements. The FSCA takes a very serious view of any conviction involving dishonesty.", wrong: { 0: "Experience cannot override a failure of the honesty and integrity pillar.", 2: "There is no prescribed waiting period — the conviction itself is disqualifying.", 3: "An apology has no legal effect on the regulatory assessment." } },
   24: { correct: "CPD (Continuous Professional Development) falls under the Competence pillar. It ensures that representatives maintain and enhance their knowledge throughout their careers.", wrong: { 0: "Financial soundness relates to solvency and financial resources, not ongoing learning.", 1: "Operational ability relates to systems and processes, not professional development.", 3: "Honesty and integrity relates to character and conduct, not knowledge maintenance." } },
-  25: { correct: "The current fit and proper requirements prescribe a minimum of 6 CPD hours per year for representatives. These must be relevant to the financial services being rendered.", wrong: { 1: "8 hours is incorrect — the current minimum is 6 hours.", 2: "12 hours exceeds the current minimum requirement.", 3: "16 hours is significantly above the required minimum." } },
+  25: { correct: "Board Notice 194 of 2017 sets CPD on a 1 June–31 May cycle: 6 hours for a single subclass, 12 hours for more than one subclass within one class of business, and 18 hours for more than one class of business. Hours are pro-rated for a partial cycle.", wrong: { 0: "6 hours is only the single-subclass base, not a flat minimum for every representative.", 2: "12 hours is one of the three bases, not a universal requirement, and pro-rata can apply.", 3: "Representatives do have a CPD duty; the 18-hour base applies to multi-class authorisation, not only to Key Individuals." } },
   26: { correct: "Financial soundness requires that a person is not insolvent, not under provisional or final sequestration, and has adequate financial resources to conduct their business activities.", wrong: { 0: "There is no specific minimum net worth threshold in the fit and proper requirements.", 2: "A salary threshold is not a component of financial soundness.", 3: "A credit check alone is not the test for financial soundness under FAIS." } },
   27: { correct: "RE5 is specifically the Regulatory Examination for Representatives — the individuals who render financial services directly to clients on behalf of an FSP.", wrong: { 0: "Key individuals write RE1, not RE5.", 2: "RE5 is for representatives only, not key individuals.", 3: "FSP owners do not have a separate examination category." } },
   28: { correct: "RE1 is the Regulatory Examination specifically designed for Key Individuals — those who manage or oversee the rendering of financial services within an FSP.", wrong: { 0: "Representatives write RE5, not RE1.", 2: "Compliance officers do not have a separate RE category.", 3: "There is no single RE for all financial services professionals — RE1 is specifically for key individuals." } },
@@ -469,11 +477,11 @@ export const explanations = {
   39: { correct: "The Code of Conduct requires that records of advice be retained for a minimum of five years. This ensures accountability and allows for regulatory review if a complaint arises.", wrong: { 0: "One year is far too short and does not comply with the Code of Conduct.", 1: "Three years is insufficient — five years is the required minimum.", 3: "Seven years exceeds the minimum, but the required minimum to know is five years." } },
   40: { correct: "Every FSP must have a documented complaints resolution process that is accessible to clients. This must be communicated to clients and must enable them to escalate if necessary.", wrong: { 0: "An informal process does not meet the Code of Conduct requirements.", 2: "The process must be accessible to all clients regardless of language.", 3: "The FSCA does not manage individual complaints — the FSP must handle them internally first." } },
   41: { correct: "The FAIS Ombud has jurisdiction over complaints that allege a contravention of the FAIS Act or the General Code of Conduct by an FSP or representative.", wrong: { 0: "Criminal conduct is handled by the SAPS and NPA, not the FAIS Ombud.", 2: "Banking disputes fall under the Ombudsman for Banking Services.", 3: "Insurance premium disputes may fall under the Short-term or Long-term Insurance Ombuds." } },
-  42: { correct: "The client must first lodge the complaint with the FSP and allow them the prescribed period (15 business days) to resolve it before approaching the FAIS Ombud. This is a prerequisite.", wrong: { 0: "The FSCA handles regulatory matters, not individual client complaints.", 2: "Legal consultation is optional — not a prerequisite for the Ombud process.", 3: "There is no requirement to wait 12 months; only 15 business days must pass." } },
-  43: { correct: "The FAIS Ombud can award a maximum of R800,000 in compensation to a complainant. If the loss exceeds this amount, the matter may need to be referred to a court of law.", wrong: { 0: "R100,000 is too low — the correct maximum is R800,000.", 1: "R500,000 is incorrect — the limit is R800,000.", 3: "R1,000,000 exceeds the Ombud's current limit of R800,000." } },
-  44: { correct: "An FSP has 15 business days to resolve an internal complaint. If this period lapses without resolution, the client may approach the FAIS Ombud.", wrong: { 1: "30 days is incorrect — 15 business days is the prescribed period.", 2: "45 days exceeds the required resolution period.", 3: "60 days is far too long — the prescribed period is 15 business days." } },
+  42: { correct: "The client must first lodge the complaint with the FSP and allow the respondent six weeks to address it satisfactorily before the FAIS Ombud may consider the complaint. This is Rule 4(1)(c) of the Ombud Council Rules 2024.", wrong: { 0: "The FSCA handles regulatory matters, not individual client complaints.", 2: "Legal consultation is optional — not a prerequisite for the Ombud process.", 3: "There is no requirement to wait 12 months; the internal window is six weeks." } },
+  43: { correct: "Ombud Council Rules 2024, Rule 4(1)(e), cap the FAIS Ombud's monetary jurisdiction at R3,500,000 for complaints officially received on or after 1 July 2024. The previous R800,000 cap is historical only. Interest and costs may be awarded in addition.", wrong: { 0: "R800,000 was the pre-1 July 2024 cap and is no longer the current limit.", 1: "R1,000,000 is below the current R3,500,000 cap.", 3: "R8,000,000 exceeds the current cap." } },
+  44: { correct: "Under Ombud Council Rules 2024 Rule 4(1)(c), the Ombud must be satisfied that the complainant endeavoured to resolve the complaint with the respondent and that the respondent failed to address it satisfactorily within six weeks of receipt.", wrong: { 0: "15 days is not the Ombud prerequisite; the official window is six weeks.", 1: "30 days is shorter than the six-week window.", 3: "Six months is the later window for lodging with the Ombud after a final response, not the internal resolution period." } },
   45: { correct: "A complaint is a specific expression of dissatisfaction (written or verbal) by a client about the rendering of a financial service that has caused or may cause financial harm or prejudice.", wrong: { 0: "Requesting a product brochure is a general enquiry, not an expression of dissatisfaction about a financial service.", 2: "Requesting a lower premium is a negotiation, not a complaint about harm from a financial service.", 3: "Changing a beneficiary is an administrative request and does not allege any financial harm." } },
-  46: { correct: "The FAIS Ombud can investigate, mediate, and award compensation but does NOT have the power to prosecute criminal cases. Criminal prosecution is the domain of the NPA.", wrong: { 0: "Investigating complaints is a core function of the FAIS Ombud.", 1: "Awarding compensation up to R800,000 is a key Ombud function.", 2: "Mediating disputes between clients and FSPs is an Ombud function." } },
+  46: { correct: "The FAIS Ombud can investigate, mediate, and award compensation but does NOT have the power to prosecute criminal cases. Criminal prosecution is the domain of the NPA.", wrong: { 0: "Investigating complaints is a core function of the FAIS Ombud.", 1: "Awarding compensation up to R3,500,000 is a key Ombud function for complaints received on or after 1 July 2024.", 2: "Mediating disputes between clients and FSPs is an Ombud function." } },
   47: { correct: "The FAIS Ombud service is completely free to complainants. This ensures that access to dispute resolution is not restricted by financial barriers.", wrong: { 0: "Complainants do not pay to use the Ombud service.", 2: "Both private individuals and corporate clients can use the service.", 3: "The Ombud is funded through levies on the financial services industry, not insurance premiums." } },
   48: { correct: "FSPs must keep records of all complaints received for a minimum of five years. This mirrors the general records retention period under the FAIS Act.", wrong: { 0: "One year is insufficient — five years is required.", 1: "Three years is below the required five-year minimum.", 3: "While keeping records indefinitely is not prohibited, the prescribed minimum is five years." } },
   49: { correct: "A party dissatisfied with a determination of the FAIS Ombud may apply to the Financial Services Tribunal for a reconsideration of the decision (and ultimately the courts), under the Financial Sector Regulation Act. The Tribunal replaced the former FSB Appeal Board in 2018.", wrong: { 0: "The FSCA does not re-open or overturn individual Ombud determinations — reconsideration is a function of the Financial Services Tribunal.", 2: "Interpol is an international police-cooperation body with no role in FAIS dispute resolution.", 3: "The Minister of Finance does not adjudicate individual financial-services complaints or appeals." } },
@@ -500,7 +508,7 @@ export const explanations = {
   70: { correct: "If a provider cannot meet a client's needs, they must be transparent and either refer the client to an appropriate provider or inform them that they cannot assist. Selling an unsuitable product is a breach of the Code.", wrong: { 0: "Selling a 'similar' but unsuitable product violates the suitability requirement.", 2: "Charging a consultation fee and ending the meeting without referral is unprofessional.", 3: "Reporting the client to the FSCA is inappropriate — the client has done nothing wrong." } },
   71: { correct: "Under the FAIS Act and fit and proper requirements, a new representative who has not yet met all competency requirements may only render financial services under the direct supervision of a qualified supervisor.", wrong: { 0: "Client consent does not replace the regulatory requirement for supervision.", 2: "Passing all examinations is the goal, but supervised work is allowed in the interim.", 3: "Special FSCA permission is not the mechanism — the FSP manages supervision internally." } },
   72: { correct: "The supervisor must oversee and guide the representative's rendering of financial services, ensuring that advice and services comply with the FAIS Act and Code of Conduct.", wrong: { 0: "Personal finances are the representative's own responsibility.", 2: "The supervisor guides and oversees but the representative must learn to do the work.", 3: "Tax returns are a personal obligation, not a supervision function." } },
-  73: { correct: "A representative may operate under supervision for a period determined by the FSCA until they meet all fit and proper requirements, including passing regulatory examinations and meeting experience requirements.", wrong: { 0: "Indefinite supervision without progress toward meeting requirements is not the intent.", 2: "There is no fixed 1-year maximum — the period depends on meeting requirements.", 3: "There is no fixed 2-year maximum specified." } },
+  73: { correct: "FSCA FAIS Notice 86 of 2018 sets the competence clocks that run during supervision: class of business training within 12 months, RE5 within 24 months, and the recognised qualification within 6 years (72 months) of DOFA. Product-specific training must be completed before rendering services in that product, except for Category II, IIA and III. Honesty and integrity cannot be gained under supervision.", wrong: { 0: "Those periods are shorter than the Notice 86 clocks.", 2: "Honesty and integrity must already be met; they cannot be acquired under supervision.", 3: "Supervision is time-bound by the competence clocks; it is not an indefinite annual renewal." } },
   74: { correct: "While under supervision, all services rendered must be checked and confirmed by the supervisor before they reach the client. This protects clients from errors by inexperienced representatives.", wrong: { 0: "Supervised representatives charge normal fees — their services are not free.", 2: "Services can be rendered in person, telephonically, or electronically.", 3: "There is no restriction to one product category while under supervision." } },
   75: { correct: "The FAIS Act requires FSPs to keep records of supervision activities for a minimum of five years, consistent with the general records retention requirement under the Act.", wrong: { 0: "One year is insufficient for regulatory record-keeping purposes.", 1: "Three years is below the five-year minimum.", 3: "Seven years exceeds the minimum but the prescribed period is five years." } },
   76: { correct: "The FSCA was established under the Financial Sector Regulation Act 9 of 2017 as part of the Twin Peaks regulatory model. This Act gave the FSCA its mandate to regulate market conduct.", wrong: { 0: "The FAIS Act governs FSP conduct but did not establish the FSCA as an institution.", 2: "The Banks Act regulates banking, not the establishment of the FSCA.", 3: "The Companies Act governs corporate law, not financial regulators." } },
@@ -685,8 +693,8 @@ export const explanations = {
   253: { correct: "The official RE5 exam consists of 50 multiple-choice questions to be completed in 2 hours.", wrong: { 0: "30 questions is too few for the RE5 format.", 2: "60 is incorrect — the exam contains exactly 50 questions.", 3: "80 is incorrect — the exam contains exactly 50 questions." } },
   254: { correct: "The FAIS Act requires FSPs to keep records of financial advice for a minimum of 5 years, ensuring a proper audit trail.", wrong: { 0: "2 years is insufficient under the FAIS Act.", 1: "3 years is below the minimum requirement.", 3: "While longer retention is permitted, 5 years is the statutory minimum." } },
   255: { correct: "FICA's primary objective is to combat money laundering and terrorist financing by establishing a regulatory framework for reporting suspicious transactions.", wrong: { 0: "Interest rate regulation falls under the SARB's mandate.", 2: "Bank licensing is handled by the Prudential Authority.", 3: "Consumer credit is governed by the National Credit Act." } },
-  256: { correct: "Section 14(1) of the FAIS Act mandates that an FSP must notify the FSCA within 15 days of debarring a representative.", wrong: { 0: "5 days is too short — the Act specifies 15 days.", 1: "14 days is a common distractor but incorrect — the Act specifies 15 days.", 3: "30 days exceeds the statutory notification period." } },
-  257: { correct: "The FAIS Ombud can award a maximum of R800,000 (excluding interest and costs) to a complainant.", wrong: { 0: "R200,000 is below the Ombud's maximum award limit.", 1: "R400,000 is below the Ombud's maximum award limit.", 3: "R1,000,000 exceeds the Ombud's jurisdiction — claims above R800,000 must go to court." } },
+  256: { correct: "Section 14(4)(d) and FSCA FAIS Notice 17 of 2018 require the FSP to submit the prescribed Debarment Notification Form within 5 days of the debarment. The detailed grounds and reasons follow within 15 days under section 14(4)(e).", wrong: { 0: "Removal from the register is immediate, but the notification form has a 5-day window.", 2: "15 days is the window for detailed grounds, not the notification form.", 3: "30 days has no statutory basis for the debarment notification form." } },
+  257: { correct: "For complaints received on or after 1 July 2024, the FAIS Ombud may award up to R3,500,000 excluding interest and costs, under Ombud Council Rules 2024 Rule 4(1)(e).", wrong: { 0: "R800,000 is the historical pre-1 July 2024 cap.", 1: "R1,000,000 is below the current cap.", 3: "R5,000,000 exceeds the current R3,500,000 cap." } },
   258: { correct: "The RE5 qualifying criteria are structured around 8 core tasks that define the competencies required of a representative.", wrong: { 0: "4 tasks is too few — the syllabus covers 8 distinct areas.", 1: "6 tasks is incorrect — there are 8 core tasks.", 3: "12 exceeds the actual number of core tasks." } },
   259: { correct: "The Twin Peaks model separates regulation between the FSCA (market conduct) and the Prudential Authority (financial soundness), established by the FSR Act.", wrong: { 0: "Single Peak would combine all regulation under one body.", 2: "Triple Crown is not a recognized regulatory model in South Africa.", 3: "The Sectoral Model was the previous system replaced by Twin Peaks." } },
   260: { correct: "DOFA is used to calculate the deadline by which a representative must meet all regulatory competency requirements, including passing the RE5.", wrong: { 0: "Annual leave is an employment matter unrelated to DOFA.", 1: "CPD cycles run on calendar years, not from DOFA.", 3: "Tax filings follow the tax year, not DOFA." } },
@@ -720,16 +728,16 @@ export const explanations = {
   288: { correct: "International experience can be recognized if it is in the same product subcategories, allowing the FSP to credit relevant overseas experience.", wrong: { 0: "The regulations do not exclude international experience outright.", 2: "There is no strict 2-year recency requirement for all experience.", 3: "Supervision by a South African KI is not required for overseas experience to count." } },
   289: { correct: "Providing written disclosure combined with verbal explanation of key risks and costs is the most compliant approach to ensuring client understanding.", wrong: { 0: "A 50-page contract without explanation does not ensure understanding.", 2: "Assuming financial literacy fails to meet the duty to ensure client understanding.", 3: "Past performance graphs alone do not disclose all risks and costs." } },
   290: { correct: "Failing to disclose a conflict of interest is a direct breach of the General Code of Conduct and is the least appropriate behavior during a consultation.", wrong: { 0: "Explaining fees is a required and appropriate action.", 1: "Keeping proper records is a regulatory requirement and appropriate.", 3: "Giving a disclosure document is a required and appropriate action." } },
-  291: { correct: "Jane must abandon the amount exceeding R800,000 to bring her claim within the FAIS Ombud's jurisdictional limit, or pursue the full amount through the courts.", wrong: { 0: "Civil court is an option, but the question asks about using the Ombud.", 2: "There is no R100,000 filing fee for the FAIS Ombud — the service is free.", 3: "The Ombud can handle claims up to R800,000, not just R100,000." } },
+  291: { correct: "Rule 4(1)(e) allows the Ombud to consider a claim above R3,500,000 only if the respondent agrees in writing to the limit being exceeded, or the complainant abandons in writing the amount in excess of R3,500,000. Jane's R4,000,000 loss therefore requires written abandonment of R500,000, or the respondent's written consent.", wrong: { 0: "Court action is not a precondition to the Ombud.", 2: "The Ombud process is free to complainants; there is no R1,000 filing fee.", 3: "The R800,000 cap applied only to complaints received before 1 July 2024." } },
   292: { correct: "As a nominated beneficiary, John has standing to pursue a complaint with the FAIS Ombud regarding the non-payment of the funeral policy.", wrong: { 0: "Beneficiaries have rights under the FAIS Act to lodge complaints.", 2: "There is no 5-year waiting period for beneficiary complaints.", 3: "SAPS handles criminal matters, not financial product complaints." } },
   293: { correct: "The representative must issue a written receipt immediately and ensure the funds are paid to the FSP or product supplier promptly, in compliance with the Code of Conduct.", wrong: { 0: "Depositing client funds into a personal account is a serious breach of the Code of Conduct.", 2: "Keeping client funds at home is insecure and non-compliant.", 3: "Delaying reporting of received funds is a breach of fiduciary duty." } },
   294: { correct: "Failure to meet CPD requirements means the representative no longer meets the competence requirement and must be removed from the register until they comply.", wrong: { 0: "Imprisonment is not a consequence of CPD non-compliance.", 2: "A fine alone does not address the competence deficiency.", 3: "Experience does not exempt a representative from CPD requirements." } },
   295: { correct: "Failing to conduct a needs analysis before making a recommendation constitutes a breach of the General Code of Conduct, which mandates suitability assessments.", wrong: { 0: "The sale is not automatically voided, but the representative faces disciplinary consequences.", 2: "Commission is unrelated to compliance with the needs analysis requirement.", 3: "Client satisfaction does not negate the legal obligation to conduct a needs analysis." } },
   296: { correct: "Only Sally (iv) should be included. She decides on claim payments, which is a financial service. IT system advice, filing documents, and collecting premiums (as an accountant, not as a representative) do not constitute rendering financial services under FAIS.", wrong: { 0: "John gives IT system advice, not financial advice — he should not be on the register.", 1: "Sue files documents as a receptionist — this is administrative, not a financial service.", 3: "Not all employees render financial services — only those who advise, decide on claims, or perform intermediary services." } },
-  297: { correct: "The correct sequence is: (i) Inform the representative → (ii) Allow representations → (iv) Consider and decide → (iii) Update register and notify FSCA within 15 days.", wrong: { 0: "Updating the register (iii) before making a final decision (iv) is procedurally incorrect.", 2: "The FSP must inform first (i), not allow representations before stating the intention.", 3: "The decision (iv) cannot come first without informing the representative." } },
+  297: { correct: "Section 14(3)(a) requires three pre-debarment steps: adequate notice of intention and grounds, a reasonable opportunity to make submissions, and consideration of those submissions before the decision. After debarment, the form goes to the FSCA within 5 days and the detailed grounds within 15 days.", wrong: { 0: "Notifications cannot precede the decision.", 2: "Notice of intention must come before the opportunity to make submissions.", 3: "The decision cannot come first." } },
   298: { correct: "Overseeing the compliance function (i) and maintaining the register of representatives (iii) are duties exclusively assigned to the Key Individual.", wrong: { 1: "Record keeping (ii) is an FSP-wide obligation, and suspicious transaction identification (iv) is a FICA duty for all staff.", 2: "Record keeping (ii) is not exclusive to the KI — it is an FSP obligation.", 3: "FICA duties (iv) apply to all employees, not exclusively to the KI." } },
   299: { correct: "Only (ii) and (iv) fall under FAIS. A bank receiving deposits in its banking capacity (i) is excluded, and holding assets in safe custody (iii) is excluded. An advertisement with an investment opinion (ii) and urging a client to replace a policy (iv) are regulated.", wrong: { 1: "A bank receiving deposits as a bank (i) is specifically excluded from FAIS.", 2: "Holding assets in safe custody (iii) is excluded from the definition of intermediary service.", 3: "Not all listed activities fall under FAIS — specific exclusions apply." } },
-  300: { correct: "A representative may work under supervision if they have a supervision agreement (i), the period does not exceed the prescribed timeline (ii), and they are authorized by the FSP (iv). Passing the RE5 (iii) is not required before commencing supervised work.", wrong: { 0: "Authorization by the FSP (iv) is also required, not just the agreement and time period.", 2: "Passing the RE5 is not a prerequisite for working under supervision — that is the purpose of supervision.", 3: "Passing the RE5 (iii) is not required before commencing supervised work." } },
+  300: { correct: "Notice 86 requires a supervision agreement, the competence clocks (CoB 12 months, RE5 24 months, qualification 6 years), and product-specific training before rendering the relevant service, except for Category II, IIA and III. Honesty and integrity cannot be gained under supervision, so statement iii is false.", wrong: { 0: "Product-specific training (iv) is also required before rendering the service.", 2: "A supervision agreement (i) is required, and honesty cannot be deferred (iii).", 3: "Statement iii is false: honesty and integrity cannot be gained under supervision." } },
 
   // ===== Q301-Q325 (framework-current batch) =====
   301: { correct: "The FSR Act (1 April 2018) dissolved the FSB and split its mandate. Market-conduct oversight of FAIS FSPs transferred to the FSCA, referred to in statute as 'the Authority'.", wrong: { 0: "The FSB was dissolved with the FSR Act coming into force.", 2: "The SARB houses the Prudential Authority for systemic and prudential health, not market conduct.", 3: "The role of the 'Registrar' was replaced by the FSCA Commissioner; the term is no longer current under FAIS." } },
@@ -737,29 +745,30 @@ export const explanations = {
   303: { correct: "The CTR must be filed with the FIC within 3 business days of the transaction. The reporting window was extended from 2 to 3 days as part of the same amendment that raised the threshold and removed the aggregation requirement.", wrong: { 0: "1 business day is too short.", 2: "7 days exceeds the statutory window.", 3: "15 days is the STR/SAR window, not the CTR window." } },
   304: { correct: "The 25% voting-rights threshold (or otherwise exercising effective control) is the FIC Act / FATF beneficial-ownership test. Lower thresholds, share-capital tests and director shortcuts do not capture true control.", wrong: { 0: "5% is well below the threshold.", 2: "50% is above the threshold and would miss many controlling stakes.", 3: "Directorship alone does not define beneficial ownership." } },
   305: { correct: "Section 29B criminalises 'tipping off' — informing the client or any third party that a report has been or will be filed. This overrides the General Code's disclosure principles in this specific context.", wrong: { 1: "Cooperation with the FIC is required, not prohibited.", 2: "Enhanced due diligence is required for high-risk relationships.", 3: "Record-keeping is a separate, ongoing obligation." } },
-  306: { correct: "The Ombud may award up to R800,000 per determination under section 28 of the FAIS Act. Claims above this must be pursued in the courts unless the complainant abandons the excess.", wrong: { 0: "R250,000 is below the cap.", 1: "R500,000 is below the cap.", 3: "The jurisdiction is capped — not unlimited." } },
+  306: { correct: "Ombud Council Rules 2024 Rule 4(1)(e) cap the Ombud's monetary jurisdiction at R3,500,000 for complaints received on or after 1 July 2024. Claims above that may proceed only if the respondent agrees in writing or the complainant abandons the excess in writing. R800,000 is the historical pre-1 July 2024 figure.", wrong: { 0: "R800,000 is the superseded historical cap.", 1: "R1,000,000 is below the current cap.", 3: "The jurisdiction is capped — not unlimited." } },
   307: { correct: "The CPD cycle is statutorily fixed at 1 June to 31 May under Board Notice 194 of 2017 Chapter 4. Anniversary-date cycles and the SA tax year are common candidate traps.", wrong: { 0: "Calendar year is not the CPD cycle.", 1: "The financial-year cycle does not apply.", 3: "Anniversary dates are not used for FAIS CPD." } },
 
   308: { correct: "The Financial Services Tribunal (established by the FSR Act) hears applications for reconsideration of decisions taken by the FSCA, Prudential Authority and other financial-sector regulators. It replaced the FSB Appeal Board in 2018.", wrong: { 0: "Day-to-day administration of FAIS is the FSCA's function.", 2: "The FAIS Ombud handles client disputes; the Tribunal handles regulator-decision reviews.", 3: "The SARB has its own internal arrangements; the Tribunal is independent." } },
-  309: { correct: "STRs cover suspicious transactions that were completed. SARs cover suspicious transactions that were proposed or attempted but not completed. Both must be filed within 15 days of forming the suspicion.", wrong: { 0: "Neither STR nor SAR is defined by a cash floor.", 2: "Both are mandatory under section 29 of FICA.", 3: "Both are filed with the FIC via goAML, not the SARB or FSCA." } },
+  309: { correct: "STRs cover suspicious transactions that were completed. SARs cover suspicious transactions that were proposed or attempted but not completed. Both must be filed within 15 business days of forming the suspicion under FICA section 29.", wrong: { 0: "Neither STR nor SAR is defined by a cash floor.", 2: "Both are mandatory under section 29 of FICA.", 3: "Both are filed with the FIC via goAML, not the SARB or FSCA." } },
   310: { correct: "Section 3A and the related framework impose a strict hierarchy: avoid where reasonably possible, then mitigate residual conflicts, and in all cases disclose. Disclosure alone does not discharge avoidance or mitigation duties.", wrong: { 0: "Disclosure without avoidance/mitigation is insufficient.", 1: "Mitigation alone is incomplete; disclosure is also required.", 3: "The Ombud has no pre-action conflict-management role." } },
   311: { correct: "Board Notice 58 of 2010 caps an 'immaterial financial interest' at R1,000 per provider, per third party, per calendar year. Above this, the interest is material and falls into the prohibited / strictly disclosable categories.", wrong: { 0: "R500 is a commonly assumed but incorrect figure.", 2: "R2,500 has no statutory basis.", 3: "R5,000 is materially above the statutory ceiling." } },
   312: { correct: "Section 14 of the FAIS Act governs debarment initiated by the FSP itself (against its own or recent former representatives). FSR Act section 153 (which replaced the repealed FAIS Act section 14A) governs debarment orders issued directly by the FSCA against any natural person who has materially contravened a financial-sector law.", wrong: { 1: "Both provisions can apply to natural persons; the distinction is who initiates, not who is targeted.", 2: "Neither provision is automatically temporary or permanent.", 3: "Neither the Ombud nor the Tribunal initiates debarments." } },
   313: { correct: "Section 27 and the Ombud Rules give the complainant six months from the date of the FSP's final rejection to refer the matter to the FAIS Ombud.", wrong: { 0: "Six weeks is the internal-resolution window, not the post-rejection referral window.", 1: "Three months is not a statutory window.", 3: "Three years is the broader limitation period; the six-month window runs from rejection." } },
 
-  314: { correct: "An aborted/proposed suspicious transaction triggers a SAR (not an STR), filed within 15 days. A CTR requires the cash to have actually been received — which it was not here.", wrong: { 0: "No cash was received, so no CTR is triggered.", 2: "STRs cover completed transactions; this attempt was aborted.", 3: "Failing to report a suspected attempt is itself a criminal offence." } },
+  314: { correct: "An aborted/proposed suspicious transaction triggers a SAR (not an STR), filed within 15 business days of forming the suspicion. A CTR requires the cash to have actually been received — which it was not here.", wrong: { 0: "No cash was received, so no CTR is triggered.", 2: "STRs cover completed transactions; this attempt was aborted.", 3: "Failing to report a suspected attempt is itself a criminal offence." } },
   315: { correct: "Authorisation across more than one class of business attracts the 18-hour base requirement under BN 194 of 2017 Chapter 4. Active from 1 November = 7 full calendar months (Nov, Dec, Jan, Feb, Mar, Apr, May). Pro-rata: (7/12) × 18 = 10.5 hours.", wrong: { 0: "6 hours is the single-subclass base, not the multi-class one.", 1: "Uses the right base but a 6-month count instead of 7.", 3: "Pro-rata always applies for partial-cycle appointments." } },
   316: { correct: "Section 14(4)(d) of the FAIS Act requires the FSP to submit the prescribed Debarment Notification Form within 5 days of the debarment.", wrong: { 0: "The form has a 5-day window; only the immediate removal from the register is required on the day.", 2: "15 days is the window for the detailed grounds and reasons, not the notification form.", 3: "30 days has no statutory basis here." } },
   317: { correct: "Section 14(4)(e) requires the FSP to provide the FSCA with the detailed grounds and reasons for the debarment within 15 days.", wrong: { 0: "The detailed grounds cannot reasonably be assembled immediately on the day of debarment.", 1: "5 days is the window for the prescribed notification form, not the detailed grounds.", 3: "30 days has no statutory basis." } },
   318: { correct: "Section 14(5) allows an FSP to debar a former representative for up to 6 months after termination provided the grounds existed and became known within that window. Resignation does not extinguish the duty.", wrong: { 0: "Resignation does not end the section 14(5) duty within the 6-month window.", 2: "The Ombud has no role in debarment execution.", 3: "Waiting for FSCA action under section 153 is not the FSP's prescribed pathway when the section 14 window is still open." } },
   319: { correct: "The General Code (read with section 27 of the FAIS Act) gives the FSP a reasonable opportunity to resolve internally — typically six weeks — before the complainant becomes entitled to refer the matter to the Ombud.", wrong: { 0: "14 days is shorter than the codified window.", 1: "30 calendar days does not match the six-week standard.", 3: "Six months is the post-rejection referral window, not the internal-resolution window." } },
-  320: { correct: "A confirmed TFS-list match triggers immediate freezing of related assets, a Terrorist Property Report (TPR) to the FIC, continued monitoring, and a strict no-tipping-off posture. Funds cannot be returned without authority direction.", wrong: { 0: "UN TFS lists are binding under FICA — not advisory.", 2: "Tipping off is a criminal offence under section 29B.", 3: "Returning funds may amount to dealing with terrorist property and must not be done without authority direction." } },
+  320: { correct: "A confirmed TFS-list match triggers immediate freezing of related assets, a Terrorist Property Report (TPR) to the FIC within 5 business days under section 28A, continued monitoring, and a strict no-tipping-off posture. Funds cannot be returned without authority direction.", wrong: { 0: "UN TFS lists are binding under FICA — not advisory.", 2: "Tipping off is a criminal offence under section 29B.", 3: "Returning funds may amount to dealing with terrorist property and must not be done without authority direction." } },
   321: { correct: "Statements i, ii and iii are correct. Statement iv is wrong — CTRs are filed by the accountable institution, not by the client.", wrong: { 1: "Includes the false 'client may file' option.", 2: "Omits true STR/SAR and tipping-off statements and includes the false 'client may file' option.", 3: "Omits true statements and includes the false 'client may file' option." } },
 
   322: { correct: "The 12-month wait applies to honesty/integrity debarments, alongside the FSP's duty to satisfy itself that the person has remediated their character. Competence-only debarments allow immediate reappointment once competence is achieved. Authority pre-consent is not required for every reappointment.", wrong: { 1: "Pre-Authority consent is not the codified rule for every reappointment.", 2: "Excludes the 12-month rule which is correct for honesty/integrity debarments.", 3: "Pre-Authority consent is not a universal requirement." } },
   323: { correct: "Section 3A imposes a hierarchy: avoid → mitigate → disclose. Disclosure alone does not discharge avoidance or mitigation, and observable concentration of recommendations toward a higher-incentive supplier is exactly the evidentiary pattern that demonstrates mitigation failure.", wrong: { 0: "Disclosure is only one leg of the hierarchy.", 1: "Website disclosure does not cure mitigation failures.", 3: "Override commission is not per se prohibited — the issue is the mitigation/objectivity failure." } },
   324: { correct: "Section 14 of the General Code places the record-keeping burden on the FSP. Loss of contemporaneous evidence shifts evidentiary risk decisively against the FSP, with downstream regulatory and reputational consequences. Outcomes still depend on the policy terms.", wrong: { 0: "Absence of a recording is not itself a claim-payment trigger.", 1: "The policy schedule does not establish what was disclosed during the sales conversation.", 3: "Reconstructing call recordings from memory is an integrity breach." } },
   325: { correct: "Section 14 (records) and section 16 (complaints) require an integrated, evidenced and accessible process. Concurrent remediation across disclosures, complaints routing, retraining, documentation, and a section 14 debarment assessment is the standard expected when systemic gaps are found.", wrong: { 1: "Waiting for the on-site inspection breaches the FSP's proactive oversight duties.", 2: "Blanket refunds without investigation breach record-keeping and root-cause duties.", 3: "Reconstructing recordings is an integrity breach." } },
+  ...trapExplanations
 };
 
 const TOPICS = ["All Topics", ...Array.from(new Set(questions.map(q => q.topic)))];
@@ -857,7 +866,7 @@ function ProgressWidget({ history, weakTaskIds, onTrainWeak }) {
 
 function ExplanationPanel({ question, selectedAnswer }) {
   const isCorrect = selectedAnswer === question.answer;
-  const exp = explanations[question.id];
+  const exp = question.explanation || explanations[question.id];
   if (!exp) return null;
 
   return (
@@ -918,9 +927,19 @@ export default function RE5Exam() {
   const [smartMode, setSmartMode] = useState(false);
   const [history, setHistory] = useState(() => loadHistory());
   const [weakTopicMode, setWeakTopicMode] = useState(false);
+  const [sessionKind, setSessionKind] = useState("practice");
+  const [examAnswers, setExamAnswers] = useState({});
+  const [flagged, setFlagged] = useState({});
+  const [reviewFilter, setReviewFilter] = useState("all");
+  const [mastery, setMastery] = useState(null);
   const timerRef = useRef(null);
 
-  const filtered = selectedTopic === "All Topics" ? questions : questions.filter(q => q.topic === selectedTopic);
+  const practiceBank = excludeRE5Unseen(questions);
+  const filtered = selectedTopic === "All Topics" ? practiceBank : practiceBank.filter(q => q.topic === selectedTopic);
+
+  useEffect(() => {
+    loadMastery("RE5").then(setMastery).catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (timerActive && timeLeft > 0) {
@@ -947,12 +966,20 @@ export default function RE5Exam() {
       score,
       total: results.length,
       pct: pctVal,
-      passed: pctVal >= 66,
-      examType,
+      passed: sessionKind === "mock" ? score >= RE5_MOCK.passCount : pctVal >= 66,
+      examType: sessionKind,
       taskScores: ts,
     };
     saveToHistory(entry);
     setHistory(loadHistory());
+    loadMastery("RE5").then((current) => {
+      let next = current;
+      results.forEach((r) => {
+        next = recordAttempt(next, String(getMetadata(r.q).taskId), String(r.q.id), Boolean(r.correct));
+      });
+      persistMastery(next);
+      setMastery(next);
+    }).catch(() => {});
   }, [mode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -962,33 +989,64 @@ export default function RE5Exam() {
     return () => document.body.classList.remove("exam-focus");
   }, [mode]);
 
+  function preparePool(pool, attemptSeed) {
+    return pool.map((q) => {
+      const shuffled = shuffleRE5Question(q, attemptSeed, explanations[q.id]);
+      return { ...shuffled.question, explanation: shuffled.explanation };
+    });
+  }
+
   function startExam(trainWeak = false) {
+    const attemptSeed = createAttemptSeed(trainWeak ? "re5-weak" : smartMode ? "re5-mock" : "re5-practice");
     let pool;
     if (trainWeak) {
       setWeakTopicMode(true);
-      const weakIds = getWeakTaskIds(history);
-      const weakFiltered = weakIds.length > 0
-        ? filtered.filter(q => weakIds.includes(getMetadata(q).taskId))
-        : filtered;
-      pool = [...weakFiltered].sort(() => Math.random() - 0.5).slice(0, Math.min(numQuestions, weakFiltered.length));
+      setSessionKind("weak");
+      const missedIds = new Set((mastery?.missedIds ?? []).map(String));
+      const weak = new Set([
+        ...getWeakTaskIds(history).map(String),
+        ...(mastery ? weakKeys(mastery) : []),
+      ]);
+      pool = assembleWeakDrill(practiceBank, {
+        missedIds,
+        weakKeys: weak,
+        getId: (q) => String(q.id),
+        getKey: (q) => String(getMetadata(q).taskId),
+        limit: Math.min(numQuestions, practiceBank.length),
+        attemptSeed,
+      });
     } else if (smartMode) {
-      pool = buildSmartExam(questions);
+      setWeakTopicMode(false);
+      setSessionKind("mock");
+      pool = assembleRE5Mock(practiceBank, attemptSeed);
     } else {
+      setWeakTopicMode(false);
+      setSessionKind("practice");
       pool = [...filtered].sort(() => Math.random() - 0.5).slice(0, Math.min(numQuestions, filtered.length));
     }
-    setExamQuestions(pool);
+    const prepared = preparePool(pool, attemptSeed);
+    setExamQuestions(prepared);
     setCurrentIdx(0);
     setSelected(null);
     setAnswered(false);
     setScore(0);
     setResults([]);
+    setExamAnswers({});
+    setFlagged({});
     setShowReview(false);
-    setTimeLeft(pool.length * 144);
+    setReviewFilter("all");
+    setTimeLeft(smartMode && !trainWeak ? RE5_MOCK.minutes * 60 : prepared.length * 144);
     setTimerActive(true);
     setMode("exam");
   }
 
   function handleAnswer(idx) {
+    if (sessionKind === "mock") {
+      const current = examQuestions[currentIdx];
+      setSelected(idx);
+      setExamAnswers((prev) => ({ ...prev, [current.id]: idx }));
+      return;
+    }
     if (answered) return;
     setSelected(idx);
     setAnswered(true);
@@ -998,6 +1056,17 @@ export default function RE5Exam() {
   }
 
   function nextQuestion() {
+    if (sessionKind === "mock") {
+      if (currentIdx + 1 >= examQuestions.length) {
+        finishExam();
+      } else {
+        const next = examQuestions[currentIdx + 1];
+        setCurrentIdx(i => i + 1);
+        setSelected(examAnswers[next.id] ?? null);
+        setAnswered(false);
+      }
+      return;
+    }
     if (currentIdx + 1 >= examQuestions.length) {
       finishExam();
     } else {
@@ -1010,11 +1079,20 @@ export default function RE5Exam() {
   function finishExam() {
     setTimerActive(false);
     clearTimeout(timerRef.current);
+    if (sessionKind === "mock") {
+      const built = examQuestions.map((q) => {
+        const selectedIdx = examAnswers[q.id];
+        const correct = selectedIdx === q.answer;
+        return { q, selected: selectedIdx, correct };
+      });
+      setResults(built);
+      setScore(built.filter((r) => r.correct).length);
+    }
     setMode("results");
   }
 
   const pct = examQuestions.length > 0 ? Math.round((score / examQuestions.length) * 100) : 0;
-  const passed = pct >= 66;
+  const passed = sessionKind === "mock" ? score >= RE5_MOCK.passCount : pct >= 66;
   const mins = Math.floor((timeLeft || 0) / 60);
   const secs = (timeLeft || 0) % 60;
 
@@ -1154,7 +1232,7 @@ export default function RE5Exam() {
                           <input type="checkbox" checked={smartMode} onChange={e => setSmartMode(e.target.checked)} style={{ width: 20, height: 20, accentColor: "#e9c176", marginTop: 2 }} />
                           <div>
                             <div style={{ fontSize: 14, fontWeight: 500, color: "#d3e4fe", marginBottom: 4 }}>Smart Mock Exam (FSCA Distribution)</div>
-                            <div style={{ fontSize: 14, lineHeight: 1.5, color: "#c6c6cd" }}>50 questions: 15 L1 · 20 L2 · 10 L3 · 5 L4, all 8 tasks covered</div>
+                            <div style={{ fontSize: 14, lineHeight: 1.5, color: "#c6c6cd" }}>50 questions · 120 minutes · pass 33/50 · 15 L1 · 20 L2 · 10 L3 · 5 L4, all 8 tasks covered</div>
                           </div>
                         </div>
                       </label>
@@ -1192,11 +1270,10 @@ export default function RE5Exam() {
                         <button onClick={() => startExam(false)} className="rcp-headline" style={{ width: "100%", background: "#e9c176", color: "#412d00", padding: "20px", borderRadius: 12, fontSize: 18, fontWeight: 600, cursor: "pointer", border: "none", display: "flex", alignItems: "center", justifyContent: "center", gap: 12, transition: "all 0.2s" }}>
                           Start Practice Exam <span>▶</span>
                         </button>
-                        {getWeakTaskIds(history).length > 0 && (
-                          <button onClick={() => { setSmartMode(false); startExam(true); }} style={{ width: "100%", background: "rgba(255,107,107,0.1)", border: "1px solid rgba(255,107,107,0.45)", color: "#ffb4ab", padding: "14px 0", borderRadius: 12, fontSize: 14, fontWeight: 600, cursor: "pointer", letterSpacing: 0.5 }}>
-                            🎯 Train Weak Areas ({getWeakTaskIds(history).length} task{getWeakTaskIds(history).length > 1 ? "s" : ""} below 70%)
-                          </button>
-                        )}
+                        <button onClick={() => { setSmartMode(false); startExam(true); }} style={{ width: "100%", minHeight: 44, background: "rgba(255,107,107,0.1)", border: "1px solid rgba(255,107,107,0.45)", color: "#ffb4ab", padding: "14px 0", borderRadius: 12, fontSize: 14, fontWeight: 600, cursor: "pointer", letterSpacing: 0.5 }}>
+                          Drill Weak Areas / Missed Questions
+                        </button>
+                        <Link to="/readiness" style={{ display: "block", width: "100%", minHeight: 44, textAlign: "center", background: "rgba(78,222,163,0.08)", border: "1px solid rgba(78,222,163,0.4)", color: "#4edea3", padding: "14px 0", borderRadius: 12, fontSize: 14, fontWeight: 600, textDecoration: "none" }}>Unseen readiness mock · 50 Q · 120 min · 33 to pass</Link>
                         <Link to="/study-guide" style={{ display: "block", width: "100%", textAlign: "center", background: "rgba(233,193,118,0.08)", border: "1px solid rgba(233,193,118,0.4)", color: "#e9c176", padding: "14px 0", borderRadius: 12, fontSize: 14, fontWeight: 600, textDecoration: "none", letterSpacing: 1 }}>📖 OPEN STUDY GUIDE</Link>
                         <Link to="/deeper-knowledge" style={{ display: "block", width: "100%", textAlign: "center", background: "rgba(78,222,163,0.06)", border: "1px solid rgba(78,222,163,0.35)", color: "#4edea3", padding: "14px 0", borderRadius: 12, fontSize: 14, fontWeight: 600, textDecoration: "none", letterSpacing: 1 }}>🧭 DEEPER KNOWLEDGE</Link>
                       </div>
@@ -1254,15 +1331,16 @@ export default function RE5Exam() {
                 let bg = "rgba(255,255,255,0.04)";
                 let border = "1px solid rgba(255,255,255,0.1)";
                 let color = "#e8e0d0";
-                if (answered) {
+                const reveal = answered && sessionKind !== "mock";
+                if (reveal) {
                   if (i === currentQ.answer) { bg = "rgba(72,199,116,0.2)"; border = "1px solid #48c774"; color = "#48c774"; }
                   else if (i === selected && selected !== currentQ.answer) { bg = "rgba(255,107,107,0.2)"; border = "1px solid #ff6b6b"; color = "#ff6b6b"; }
                   else { bg = "rgba(255,255,255,0.02)"; color = "#606080"; }
                 } else if (selected === i) { bg = "rgba(212,175,55,0.15)"; border = "1px solid #d4af37"; }
                 return (
-                  <button key={i} className="rcp-option" onClick={() => handleAnswer(i)} disabled={answered} style={{ background: bg, border, color, padding: "14px 16px", borderRadius: 10, textAlign: "left", cursor: answered ? "default" : "pointer", fontSize: 15, lineHeight: 1.45, transition: "all 0.2s", display: "flex", alignItems: "flex-start", gap: 12, width: "100%" }}>
-                    <span style={{ minWidth: 24, height: 24, borderRadius: "50%", background: answered && i === currentQ.answer ? "#48c774" : answered && i === selected && selected !== currentQ.answer ? "#ff6b6b" : "rgba(255,255,255,0.1)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: "bold", color: answered ? "#0a0a1a" : "#9090b0", flexShrink: 0, marginTop: 1 }}>
-                      {answered ? (i === currentQ.answer ? "✓" : i === selected ? "✗" : String.fromCharCode(65 + i)) : String.fromCharCode(65 + i)}
+                  <button key={i} className="rcp-option" onClick={() => handleAnswer(i)} disabled={reveal} style={{ background: bg, border, color, padding: "14px 16px", borderRadius: 10, textAlign: "left", cursor: reveal ? "default" : "pointer", fontSize: 15, lineHeight: 1.45, transition: "all 0.2s", display: "flex", alignItems: "flex-start", gap: 12, width: "100%" }}>
+                    <span style={{ minWidth: 24, height: 24, borderRadius: "50%", background: reveal && i === currentQ.answer ? "#48c774" : reveal && i === selected && selected !== currentQ.answer ? "#ff6b6b" : "rgba(255,255,255,0.1)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: "bold", color: reveal ? "#0a0a1a" : "#9090b0", flexShrink: 0, marginTop: 1 }}>
+                      {reveal ? (i === currentQ.answer ? "✓" : i === selected ? "✗" : String.fromCharCode(65 + i)) : String.fromCharCode(65 + i)}
                     </span>
                     {opt}
                   </button>
@@ -1270,16 +1348,28 @@ export default function RE5Exam() {
               })}
             </div>
 
-            {/* Explanation Panel */}
-            {answered && <ExplanationPanel question={currentQ} selectedAnswer={selected} />}
+            {sessionKind === "mock" && (
+              <button onClick={() => setFlagged((prev) => ({ ...prev, [currentQ.id]: !prev[currentQ.id] }))} style={{ marginTop: 16, minHeight: 44, background: flagged[currentQ.id] ? "rgba(233,193,118,0.15)" : "transparent", border: "1px solid rgba(233,193,118,0.4)", color: "#e9c176", padding: "10px 16px", borderRadius: 10, cursor: "pointer" }}>
+                {flagged[currentQ.id] ? "Flagged" : "Flag question"}
+              </button>
+            )}
 
-            {answered && (
-              <div style={{ marginTop: 24, display: "flex", justifyContent: "flex-end" }}>
+            {/* Explanation Panel */}
+            {answered && sessionKind !== "mock" && <ExplanationPanel question={currentQ} selectedAnswer={selected} />}
+
+            {(answered || sessionKind === "mock") && (
+              <div style={{ marginTop: 24, display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+                {sessionKind === "mock" && (
+                  <button onClick={() => { const prev = Math.max(0, currentIdx - 1); setCurrentIdx(prev); setSelected(examAnswers[examQuestions[prev].id] ?? null); }} disabled={currentIdx === 0} style={{ minHeight: 48, padding: "12px 20px", borderRadius: 10, border: "1px solid #45464d", background: "transparent", color: "#c6c6cd", cursor: "pointer" }}>
+                    ← Previous
+                  </button>
+                )}
                 <button onClick={nextQuestion} style={{ background: "linear-gradient(135deg, #d4af37, #b8860b)", border: "none", color: "#0a0a1a", minHeight: 48, padding: "12px 32px", borderRadius: 10, fontSize: 15, fontWeight: "bold", cursor: "pointer", width: "100%", maxWidth: 280 }}>
                   {currentIdx + 1 >= examQuestions.length ? "View Results →" : "Next Question →"}
                 </button>
               </div>
             )}
+            <p style={{ marginTop: 24, fontSize: 12, color: "#9090b0", lineHeight: 1.5 }}>{COMPLIANCE_DISCLAIMER}</p>
           </div>
         )}
 
@@ -1289,7 +1379,12 @@ export default function RE5Exam() {
             <div style={{ textAlign: "center", marginBottom: 40 }}>
               <div style={{ fontSize: 60, marginBottom: 16 }}>{passed ? "🏆" : "📖"}</div>
               <h2 style={{ fontSize: 32, color: passed ? "#48c774" : "#ff6b6b", margin: "0 0 8px" }}>{passed ? "PASSED!" : "Not Yet — Keep Studying"}</h2>
-              <p style={{ color: "#9090b0", margin: 0 }}>You scored {score} out of {examQuestions.length} ({pct}%)</p>
+              <p style={{ color: "#9090b0", margin: 0 }}>You scored {score} out of {examQuestions.length} ({pct}%){sessionKind === "mock" ? ` · official pass mark ${RE5_MOCK.passCount}/50` : ""}</p>
+              {sessionKind === "mock" && (
+                <p style={{ color: "#e9c176", marginTop: 8 }}>
+                  {evaluateRE5Readiness({ correct: score, total: examQuestions.length, taskScores }).label}
+                </p>
+              )}
             </div>
 
             <div className="rcp-results-grid">
@@ -1380,7 +1475,16 @@ export default function RE5Exam() {
 
             {showReview && (
               <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-                {results.map((r, i) => (
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                  {["all", "incorrect", "flagged"].map((value) => (
+                    <button key={value} onClick={() => setReviewFilter(value)} style={{ minHeight: 44, padding: "8px 14px", borderRadius: 8, border: reviewFilter === value ? "1px solid #e9c176" : "1px solid #45464d", background: reviewFilter === value ? "rgba(233,193,118,0.15)" : "transparent", color: "#e9c176", cursor: "pointer", textTransform: "capitalize" }}>{value}</button>
+                  ))}
+                </div>
+                {results.filter((r) => {
+                  if (reviewFilter === "incorrect") return !r.correct;
+                  if (reviewFilter === "flagged") return Boolean(flagged[r.q.id]);
+                  return true;
+                }).map((r, i) => (
                   <div key={i} style={{ background: r.correct ? "rgba(72,199,116,0.08)" : "rgba(255,107,107,0.08)", border: `1px solid ${r.correct ? "rgba(72,199,116,0.3)" : "rgba(255,107,107,0.3)"}`, borderRadius: 12, padding: 20 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
                       <span style={{ fontSize: 12, color: "#9090b0" }}>Q{i + 1} · {r.q.topic}</span>

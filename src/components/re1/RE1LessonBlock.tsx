@@ -56,15 +56,23 @@ export const RE1LessonBlock: React.FC<Props> = ({ lesson, number, total }) => {
     setLoading(true);
     setError(null);
     try {
-      // Firestore allows only one `in` filter per query, so filter is_active
-      // in the query and narrow to the lesson's topic tags client-side.
-      const snap = await getDocs(
-        query(collection(db, "re1_questions"), where("is_active", "==", true)),
-      );
       const tags = new Set(lesson.topicTags);
-      const rows = snap.docs
-        .map((d) => ({ ...(d.data() as RE1QuestionRow), id: d.id }))
-        .filter((r) => tags.has(r.topic_tag)) as RE1QuestionRow[];
+      let rows: RE1QuestionRow[] = [];
+      try {
+        const snap = await getDocs(
+          query(collection(db, "re1_questions"), where("is_active", "==", true)),
+        );
+        rows = snap.docs
+          .map((d) => ({ ...(d.data() as RE1QuestionRow), id: d.id }))
+          .filter((r) => tags.has(r.topic_tag) && (r.question_number ?? 0) < 3000) as RE1QuestionRow[];
+      } catch (fetchErr) {
+        console.error(fetchErr);
+      }
+
+      if (rows.length === 0) {
+        const { re1PracticeBank } = await import("@/data/re1PracticeBank");
+        rows = re1PracticeBank.filter((r) => tags.has(r.topic_tag)) as unknown as RE1QuestionRow[];
+      }
 
       if (rows.length === 0) {
         setError(

@@ -4,6 +4,7 @@ import { useRE1Questions } from '@/hooks/useRE1Questions';
 import { RE1QuestionCard } from '@/components/re1/RE1QuestionCard';
 import { DiscussPanel } from '@/components/community/DiscussPanel';
 import { RE1Question, RE1TopicTag } from '@/types/re1';
+import { loadMastery, persistMastery, recordAttempt } from '@/lib/exam/mastery';
 
 const ALL_TOPICS: RE1TopicTag[] = [
   'debarment_s14', 'fit_and_proper', 'key_individual_duties', 'compliance_officer',
@@ -29,12 +30,15 @@ const RE1PracticePage = () => {
   const [showFeedback, setShowFeedback] = useState(false);
   const [sessionStarted, setSessionStarted] = useState(false);
   const [discussOpen, setDiscussOpen] = useState(false);
+  const [weakDrill, setWeakDrill] = useState(false);
 
-  const startSession = async () => {
+  const startSession = async (drill = false) => {
+    setWeakDrill(drill);
     const { data } = await fetchPracticeQuestions({ 
       topics: selectedTopics, 
       levels: selectedLevels,
-      limit: 20 
+      limit: 20,
+      weakDrill: drill,
     });
     
     if (data) {
@@ -52,6 +56,10 @@ const RE1PracticePage = () => {
     const currentQ = questions[currentIndex];
     setAnswers(prev => ({ ...prev, [currentQ.id]: answer }));
     setShowFeedback(true);
+    loadMastery('RE1').then((state) => {
+      const next = recordAttempt(state, currentQ.topic_tag, currentQ.id, answer === currentQ.correct_answer);
+      return persistMastery(next);
+    }).catch(() => {});
   };
 
   const handleNext = () => {
@@ -113,11 +121,18 @@ const RE1PracticePage = () => {
         </div>
 
         <button 
-          onClick={startSession}
+          onClick={() => startSession(false)}
           disabled={loading}
           className="min-h-12 w-full rounded-xl bg-primary py-4 text-lg font-bold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
         >
-          {loading ? 'Loading questions...' : 'Start Practice Session'}
+          {loading && !weakDrill ? 'Loading questions...' : 'Start Practice Session'}
+        </button>
+        <button
+          onClick={() => startSession(true)}
+          disabled={loading}
+          className="mt-3 min-h-12 w-full rounded-xl border border-rose-400/50 bg-rose-500/10 py-4 text-base font-bold text-rose-100 disabled:opacity-50"
+        >
+          {loading && weakDrill ? 'Loading weak-area drill...' : 'Drill Weak Areas / Missed Questions'}
         </button>
 
         {error && <div className="mt-4 text-red-600 bg-red-50 p-4 rounded-lg">{error}</div>}

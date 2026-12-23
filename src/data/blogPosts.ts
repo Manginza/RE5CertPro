@@ -66,7 +66,7 @@ Based on the FSCA's task weightings, these topics appear most frequently in the 
 
 **Financial products** — know the key features of long-term insurance products (term life, whole life, endowment, retirement annuity, disability income), short-term insurance principles (insurable interest, utmost good faith, indemnity, subrogation, contribution, proximate cause), and collective investment schemes regulated under CISCA.
 
-**The FAIS Ombud** — know the maximum award (R800,000), the time limit for lodging a complaint (3 years from awareness), the 6-week reasonable-opportunity period FSPs must be given before the Ombud can be approached, and that the Ombud process is free to complainants.
+**The FAIS Ombud** — know the maximum award (R3,500,000 for complaints received on or after 1 July 2024; R800,000 was the historical cap), the time limit for lodging a complaint (3 years from awareness), the 6-week reasonable-opportunity period FSPs must be given before the Ombud can be approached, and that the Ombud process is free to complainants.
 
 ## Practical Study Strategy
 
@@ -166,7 +166,7 @@ In these cases, you must pass both RE1 (for your KI role) and RE5 (for your repr
 | Aspect | RE5 (Representatives) | RE1 (Key Individuals) |
 |--------|----------------------|----------------------|
 | Questions | 50 | 80 |
-| Duration | 2 hours | 3 hours |
+| Duration | 2 hours | 150 minutes (2 hours 30 minutes) |
 | Pass mark | 66% | 65% |
 | Focus | Rendering financial services | Managing financial services operations |
 
@@ -274,7 +274,7 @@ Every FSP must have a documented internal complaints resolution process. The FAI
 
 Key facts about the FAIS Ombud:
 - Free to complainants
-- Can award up to **R800,000** in compensation
+- Can award up to **R3,500,000** in compensation for complaints received on or after 1 July 2024. The previous R800,000 cap is historical. If the claim exceeds R3,500,000, the complainant must abandon the excess in writing, or the respondent must agree in writing to the limit being exceeded (Rule 4(1)(e)).
 - Complaints must be lodged within **3 years** of the complainant becoming aware of the issue
 - The FSP must be given a **reasonable opportunity** (typically 6 weeks) to resolve the complaint internally before the Ombud will accept it
 - Determinations of the Ombud can be appealed to the Financial Services Tribunal
@@ -284,7 +284,7 @@ Key facts about the FAIS Ombud:
 If a representative no longer meets the fit and proper requirements — or has committed a material breach of FAIS — the FSP or the FSCA may debar them from rendering financial services.
 
 **FSP-initiated debarment (Section 14 of the FAIS Act):**
-The FSP must inform the representative of its intention to debar, provide an opportunity for representations, consider those representations, make a decision, and then notify the FSCA within 15 days.
+The FSP must inform the representative of its intention to debar, provide an opportunity for representations, consider those representations, make a decision, then submit the Debarment Notification Form within 5 days and the detailed grounds within 15 days. Applying to the Financial Services Tribunal under FSR Act s230 does not suspend the debarment unless a stay is granted under s231.
 
 **FSCA-initiated debarment (Section 153 of the FSR Act):**
 The FSCA itself may debar any natural person for material contraventions of financial sector laws.
@@ -295,7 +295,7 @@ A debarred person may not render financial services until the debarment is lifte
 
 All representatives and key individuals must pass the relevant regulatory examination (RE5 for representatives, RE1 for key individuals) within the timeframe prescribed by the FSCA.
 
-Once qualified, they must maintain competence through **Continuous Professional Development (CPD)** — a minimum of 6 hours per year. The CPD cycle runs from 1 June to 31 May each year (not the calendar year).
+Once qualified, they must maintain competence through **Continuous Professional Development (CPD)** — 6, 12 or 18 hours per cycle depending on subclasses and classes of business. The CPD cycle runs from 1 June to 31 May each year (not the calendar year).
     `
   },
   {
@@ -356,7 +356,7 @@ As an accountable institution, you have mandatory reporting duties to the FIC:
 You must file a CTR with the FIC for every cash transaction of **R49,999.99 or more** (in other words, any single cash transaction amounting to R50,000 or above). CTRs must be submitted within **3 business days** of the transaction. Note: the old threshold was R24,999.99 — this was updated and the higher threshold is now in force.
 
 ### Suspicious Transaction Reports (STRs)
-If you have reason to suspect that a transaction or proposed transaction is related to money laundering, terrorist financing, or any other financial crime, you must file a Suspicious Transaction Report with the FIC. STRs must be submitted within **15 days** of forming the suspicion. Critically, STRs cover *completed* transactions.
+If you have reason to suspect that a transaction or proposed transaction is related to money laundering, terrorist financing, or any other financial crime, you must file a Suspicious Transaction Report with the FIC. STRs must be submitted within **15 business days** of forming the suspicion. A Terrorist Property Report must be filed within **5 business days** under section 28A, and the section 23 five-year retention clock starts when the business relationship ends or the transaction is concluded. Critically, STRs cover *completed* transactions.
 
 ### Suspicious Activity Reports (SARs)
 If a proposed transaction was aborted, refused, or did not proceed — but you still formed a suspicion — you file a SAR (sometimes called a Suspicious Activity Report). The 15-day filing window applies from when the suspicion was formed, even if the transaction never happened.

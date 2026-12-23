@@ -768,7 +768,7 @@ export const lessonsQc08to14: Lesson[] = [
   /*  QC12 — Industry Complaint Handling Requirements                      */
   /* --------------------------------------------------------------------- */
   {
-    id: "Task 4(QC 12)",
+    id: "Task 4(QC12)",
     order: 12,
     title: "QC12 — Industry Complaint Handling Requirements",
     qcDescription:

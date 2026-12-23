@@ -24,20 +24,19 @@ const CoursePage = () => {
         {/* ── Page intro ────────────────────────────────────────────────── */}
         <section className="mb-10 space-y-4">
           <Badge variant="secondary" className="text-xs">
-            RE5 · Task 4 · Specific Codes of Conduct
+            RE5 · 8 Tasks · 47 Qualifying Criteria
           </Badge>
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            Adhere to the Specific Codes of Conduct
+            Full RE5 syllabus coverage
           </h1>
           <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
             Three layers of preparation: a deep dive on Task 4 (Specific Codes
-            of Conduct) across all 14 Qualifying Criteria, syllabus-coverage
-            lessons for the other seven RE5 tasks (Tasks 1, 2, 3, 5, 6, 7, 8),
-            and four supplementary videos covering FAIS Code refreshers, CPD
-            calculations, high-frequency exam concepts, and exam tactics. Every
-            lesson is followed by a five-question knowledge check distributed
-            across Knowledge, Comprehension, Application and Analysis levels —
-            modelled on the structure of the live RE5 examination.
+            of Conduct) across all 14 Qualifying Criteria, one lesson for every
+            remaining RE5 qualifying criterion across Tasks 1, 2, 3, 5, 6, 7
+            and 8, and four supplementary videos covering FAIS Code refreshers,
+            CPD calculations, high-frequency exam concepts, and exam tactics.
+            Every lesson includes statutory citations, clock-start notes and
+            Moonstone trap callouts, then a five-question knowledge check.
           </p>
           <div className="rounded-xl border border-amber-400/40 bg-amber-400/10 p-4 text-sm leading-relaxed text-amber-50">
             <strong className="font-semibold text-amber-200">Study material — not a substitute for the live exam.</strong>{" "}
@@ -108,12 +107,10 @@ const CoursePage = () => {
             The other seven RE5 tasks at a glance
           </h2>
           <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-            One syllabus-anchored lesson per task for Tasks 1, 2, 3, 5, 6, 7
-            and 8 — covering the rest of the RE5 examination outside the Task 4
-            deep dive above. Each lesson uses the same exam-grade five-question
-            format: one Knowledge, one Comprehension, two Application, one
-            Analysis. Statutory references are mapped directly from the
-            Moonstone Preparation Guide Appendix A.
+            One lesson per remaining qualifying criterion for Tasks 1, 2, 3, 5,
+            6, 7 and 8 — covering the rest of the 47-QC RE5 examination outside
+            the Task 4 deep dive above. Each lesson uses the same exam-grade
+            five-question format and cites the current FSCA / FAIS sources.
           </p>
         </section>
 

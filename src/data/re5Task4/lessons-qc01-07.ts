@@ -754,7 +754,7 @@ export const lessonsQc01to07: Lesson[] = [
   /*  QC5 — Disclosures Before Rendering a Financial Service               */
   /* --------------------------------------------------------------------- */
   {
-    id: "Task 4(Q5)",
+    id: "Task 4(QC5)",
     order: 5,
     title: "QC5 — Disclosures Before Rendering a Financial Service",
     qcDescription:
@@ -948,7 +948,7 @@ export const lessonsQc01to07: Lesson[] = [
   /*  QC6 — Disclosures When Rendering a Financial Service                 */
   /* --------------------------------------------------------------------- */
   {
-    id: "Task 4(Q6)",
+    id: "Task 4(QC6)",
     order: 6,
     title: "QC6 — Disclosures When Rendering a Financial Service",
     qcDescription:
