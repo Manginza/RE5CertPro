@@ -476,6 +476,20 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    match /exam_mastery/{masteryId} {
+      allow get: if isActiveUser() && masteryId.matches('^' + request.auth.uid + '_.*');
+      allow list: if false;
+      allow create, update: if isActiveUser()
+        && incoming().user_id == request.auth.uid
+        && incoming().track in ['RE1', 'RE5']
+        && masteryId == request.auth.uid + '_' + incoming().track
+        && incoming().tasks is map
+        && incoming().missed_ids is list
+        && incoming().missed_ids.size() <= 500
+        && incoming().updated_at is string;
+      allow delete: if false;
+    }
+
     match /re1_user_question_history/{historyId} {
       allow get: if isActiveUser()
         && (existing().user_id == request.auth.uid

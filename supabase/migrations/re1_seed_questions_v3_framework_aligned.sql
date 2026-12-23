@@ -200,10 +200,10 @@ INSERT INTO public.re1_questions (
  'The FAIS Ombud''s monetary jurisdiction in respect of a single complaint is currently capped at:',
  'R250,000.',
  'R500,000.',
- 'R800,000.',
+ 'R3,500,000.',
  'There is no monetary cap.',
  'C',
- 'The Ombud may award up to R800,000 per determination. Claims above this amount must be pursued in the courts unless the complainant agrees to abandon the excess. Award sums and the abandonment mechanism are common application-question anchors.',
+ 'For complaints received on or after 1 July 2024, the Ombud may award up to R3,500,000 per determination under Rule 4(1)(e). Claims above that may proceed only if the respondent agrees in writing or the complainant abandons the excess in writing. R800,000 was the historical cap.',
  'FAIS Act s28; Ombud Rules'),
 
 -- Q177 — Task 11 — Ombud rejection grounds (Roman numeral / Analysis)

@@ -7,7 +7,7 @@ import { re1Lessons } from "@/data/re1Course";
 
 /**
  * RE1 course — task-level teaching layer with live quizzes pulled from the
- * Supabase question bank.
+ * Firestore question bank.
  *
  * Mirrors the structure of /course (RE5) but uses a dynamic quiz: each
  * lesson's quiz is sampled from `public.re1_questions` filtered by the

@@ -96,9 +96,12 @@ const RE1MockExamPage = () => {
 
     const timeTakenSecs = startedAt ? Math.floor((Date.now() - startedAt) / 1000) : 0;
 
+    localStorage.setItem('re1_mock_exam_flags_review', JSON.stringify(Object.keys(flagged).filter((id) => flagged[id])));
     localStorage.removeItem(STORAGE_KEY);
     localStorage.removeItem(ANSWERS_KEY);
     localStorage.removeItem(FLAGS_KEY);
+
+    localStorage.setItem('re1_temp_results', JSON.stringify({ questions, answers, timeTakenSecs, flagged }));
 
     const res = await saveSession({
       type: 'mock_exam',

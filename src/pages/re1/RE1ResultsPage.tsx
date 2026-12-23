@@ -16,13 +16,17 @@ const RE1ResultsPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [showIncorrectOnly, setShowIncorrectOnly] = useState(false);
+  const [reviewFilter, setReviewFilter] = useState<'all' | 'incorrect' | 'flagged'>('all');
+  const flaggedIds: string[] = (() => {
+    try { return JSON.parse(localStorage.getItem('re1_mock_exam_flags_review') || '[]'); } catch { return []; }
+  })();
 
   useEffect(() => {
     const loadResults = async () => {
       setLoading(true);
-      if (isLocal) {
-        const localData = localStorage.getItem('re1_temp_results');
+      const snapshot = localStorage.getItem('re1_temp_results');
+      if (isLocal || snapshot) {
+        const localData = snapshot;
         if (localData) {
           const parsed = JSON.parse(localData);
           setQuestions(parsed.questions);
@@ -89,9 +93,11 @@ const RE1ResultsPage = () => {
   if (loading) return <div className="p-12 text-center text-xl font-bold text-foreground">Loading results...</div>;
   if (error || !session) return <div className="p-12 text-center font-bold text-rose-400">Error loading results: {error}</div>;
 
-  const displayQuestions = showIncorrectOnly 
-    ? questions.filter(q => session.answers[q.id] !== q.correct_answer)
-    : questions;
+  const displayQuestions = questions.filter((q) => {
+    if (reviewFilter === 'incorrect') return session.answers[q.id] !== q.correct_answer;
+    if (reviewFilter === 'flagged') return flaggedIds.includes(q.id);
+    return true;
+  });
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -113,15 +119,18 @@ const RE1ResultsPage = () => {
         <div className="pt-8 border-t border-slate-200 dark:border-slate-800">
           <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <h3 className="text-2xl font-bold text-foreground">Question Review</h3>
-            <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 shadow-sm">
-              <input 
-                type="checkbox" 
-                checked={showIncorrectOnly}
-                onChange={() => setShowIncorrectOnly(!showIncorrectOnly)}
-                className="rounded border-border"
-              />
-              <span className="text-sm font-medium">Show Incorrect Only</span>
-            </label>
+            <div className="flex flex-wrap gap-2">
+              {(['all', 'incorrect', 'flagged'] as const).map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => setReviewFilter(value)}
+                  className={`min-h-11 rounded-lg border px-4 text-sm font-medium capitalize ${reviewFilter === value ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card'}`}
+                >
+                  {value}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="space-y-6">

@@ -16,6 +16,8 @@ import {
   type Quiz,
   type QuizQuestion,
 } from "@/data/re5Task4";
+import { shuffleQuizOptions } from "@/lib/exam/shuffle";
+import { createAttemptSeed } from "@/lib/exam/rng";
 
 /** What `onSubmit` receives for each question after the learner submits. */
 export interface QuizQuestionOutcome {
@@ -42,6 +44,11 @@ type AnswerMap = Record<string, "A" | "B" | "C" | "D" | undefined>;
 export const QuizBlock: React.FC<Props> = ({ quiz, scopeId, onSubmit }) => {
   const [answers, setAnswers] = useState<AnswerMap>({});
   const [submitted, setSubmitted] = useState(false);
+  const attemptSeed = useMemo(() => createAttemptSeed(scopeId), [scopeId]);
+  const shuffledQuestions = useMemo(
+    () => quiz.questions.map((q) => shuffleQuizOptions(q, attemptSeed)),
+    [quiz.questions, attemptSeed],
+  );
 
   const totalQuestions = quiz.questions.length;
   const answeredCount = Object.values(answers).filter(Boolean).length;
@@ -49,11 +56,11 @@ export const QuizBlock: React.FC<Props> = ({ quiz, scopeId, onSubmit }) => {
 
   const score = useMemo(() => {
     if (!submitted) return 0;
-    return quiz.questions.reduce(
+    return shuffledQuestions.reduce(
       (acc, q) => (answers[q.id] === q.correct ? acc + 1 : acc),
       0,
     );
-  }, [submitted, answers, quiz.questions]);
+  }, [submitted, answers, shuffledQuestions]);
 
   const handleSelect = (questionId: string, letter: "A" | "B" | "C" | "D") => {
     if (submitted) return;
@@ -65,7 +72,7 @@ export const QuizBlock: React.FC<Props> = ({ quiz, scopeId, onSubmit }) => {
     setSubmitted(true);
 
     if (onSubmit) {
-      const outcomes: QuizQuestionOutcome[] = quiz.questions.map((q) => {
+      const outcomes: QuizQuestionOutcome[] = shuffledQuestions.map((q) => {
         const selected = (answers[q.id] ?? "A") as "A" | "B" | "C" | "D";
         return {
           questionId: q.id,
@@ -128,7 +135,7 @@ export const QuizBlock: React.FC<Props> = ({ quiz, scopeId, onSubmit }) => {
       </div>
 
       <ol className="space-y-8">
-        {quiz.questions.map((q, idx) => (
+        {shuffledQuestions.map((q, idx) => (
           <li key={q.id}>
             <QuestionItem
               question={q}

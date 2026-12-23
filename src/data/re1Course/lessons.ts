@@ -3,7 +3,7 @@
  *
  * One lesson per RE1 syllabus task (1–16). Each lesson supplies the
  * concept overview and the statutory references; the 5-question quiz is
- * fetched live from the existing `public.re1_questions` Supabase bank
+ * fetched live from the Firestore `re1_questions` bank
  * using the lesson's topicTags[] (which map to that table's `topic_tag`
  * column). The quiz inherits the same cognitive distribution we use
  * elsewhere in the course (1×L1, 1×L2, 2×L3, 1×L4) where the bank has
@@ -30,6 +30,8 @@ export interface RE1Lesson {
    * draws from any of them.
    */
   topicTags: string[];
+  /** Official qualifying criteria for this task, rendered on the lesson page. */
+  qualifyingCriteria?: string[];
 }
 
 export const re1Lessons: RE1Lesson[] = [
@@ -67,8 +69,9 @@ export const re1Lessons: RE1Lesson[] = [
       "'Advice' has a precise statutory definition — it excludes purely factual product information. The recommendation/guidance element is the test.",
       "'Intermediary service' covers acts performed on behalf of a client or product supplier as a result of which a client may enter into a transaction in respect of a financial product.",
       "Authorisation is granular: an FSP must be approved for each Category (I, II, IIA, III, IV) and each product sub-category it deals with.",
+      "Board Notice 194 distinguishes Tier 1 and Tier 2 products. Tier 1 products carry the fuller qualification pathway; Tier 2 products have a lighter qualification requirement. Medical-scheme accreditation under the Medical Schemes Act is an enabling requirement: if it is suspended, withdrawn or lapsed, the representative may not continue health-product services.",
     ],
-    topicTags: ["fsca_licensing", "needs_analysis"],
+    topicTags: ["fsca_licensing", "needs_analysis", "medical_schemes_act"],
   },
   {
     id: "RE1-Task03",
@@ -103,6 +106,7 @@ export const re1Lessons: RE1Lesson[] = [
       "KI approval is category- and subcategory-specific. A KI may not oversee categories for which they themselves are not approved.",
       "The KI's accountability is ultimate — management activities can be delegated, accountability cannot.",
       "Honesty, integrity and good standing apply continuously; sequestration or pending liquidation is an automatic disqualifier.",
+      "RE1 must be passed before FSCA approval as a Key Individual (BN 194 s26(6)). There is no 2-year supervision window for KI approval. A KI needs at least 1 year of management or oversight experience, which lapses after 5 consecutive years of inactivity.",
     ],
     topicTags: ["key_individual_duties", "fit_and_proper", "dofa_timelines"],
   },
@@ -121,6 +125,7 @@ export const re1Lessons: RE1Lesson[] = [
       "The dedicated client account must at all times be sufficient to cover client liabilities; the FSP cannot dip into it for operational shortfalls.",
       "PI cover, fidelity insurance and disaster-recovery plans are not optional — they are conditions of continued authorisation.",
       "Outsourced functions remain the FSP's regulatory responsibility; service-level agreements must be in writing and reviewed.",
+      "Chapter 6 and Table B of Board Notice 194 set financial-soundness tests, including liquid-asset requirements measured in weeks of annual expenditure. The KI must confirm those tests continuously, not only at licence application.",
     ],
     topicTags: ["general_code_of_conduct", "fsca_licensing"],
   },
@@ -157,6 +162,8 @@ export const re1Lessons: RE1Lesson[] = [
       "An approved Compliance Officer is required where the FSP has more than one KI or one or more representatives (subject to prescribed thresholds).",
       "The CO must be independent of the sales function — combining the role with personal sales targets creates a conflict that compromises monitoring.",
       "The KI's accountability for compliance is not extinguished by appointing a CO; the CO is a control, not a substitute.",
+      "Section 17 requires a compliance officer where the FSP has more than one key individual or one or more representatives, subject to the statutory thresholds. Compliance monitoring visits and reports must follow the frequency in the compliance arrangement and BN 127 of 2010; a sole-proprietor exemption is narrow and does not remove the KI's duty.",
+      "BN 127 of 2010 Phase I of the compliance-officer regulatory examination lapses after 12 months if Phase II is not completed.",
     ],
     topicTags: ["compliance_officer", "key_individual_duties"],
   },
@@ -193,6 +200,7 @@ export const re1Lessons: RE1Lesson[] = [
       "An FSP must remain financially sound: assets must continuously exceed liabilities and the prescribed liquidity / capital reserves must be maintained.",
       "Audited financial statements must be submitted to the Authority within the prescribed timeframes; failure is a section 9 ground for sanction.",
       "Early-warning systems for financial distress are a KI responsibility — they are not optional.",
+      "Section 19 requires the accounting and auditing records and, where applicable, audited financial statements. FAIS Notice 82 of 2015 exempts eligible FSPs and FSPs limited by products from certain audited-statement requirements; the exemption is conditional and does not remove the duty to keep proper accounting records.",
     ],
     topicTags: ["general_code_of_conduct", "fsca_licensing"],
   },
@@ -208,7 +216,7 @@ export const re1Lessons: RE1Lesson[] = [
     ],
     coreConcepts: [
       "The Risk Management and Compliance Programme (RMCP) is mandatory, must be reviewed at least annually, and must take a Risk-Based Approach.",
-      "Reporting windows: CTR = 3 business days, STR = 15 days, SAR = 15 days, TPR = immediate freeze, IFTR = 3 business days. The CTR threshold is R49,999.99 (i.e. R50,000 or more).",
+      "Reporting windows: CTR = 3 business days for cash above R49,999.99, STR and SAR = 15 business days, TPR = freeze immediately and report within 5 business days under section 28A, IFTR = 3 business days. Section 23's five-year retention clock starts when the business relationship ends or the single transaction is concluded.",
       "Section 29B prohibits tipping off the client or any third party — a criminal offence that overrides any disclosure principle.",
     ],
     topicTags: ["fica_aml"],
@@ -226,7 +234,7 @@ export const re1Lessons: RE1Lesson[] = [
     ],
     coreConcepts: [
       "Internal complaints process first: the FSP must be given a reasonable opportunity to resolve the matter (typically 6 weeks) before Ombud referral.",
-      "The Ombud's monetary jurisdiction is capped at R800,000 per determination; larger claims fall to the courts.",
+      "For complaints received on or after 1 July 2024, the Ombud's monetary jurisdiction is capped at R3,500,000 under Ombud Council Rules 2024 Rule 4(1)(e). A higher claim may proceed only if the respondent agrees in writing or the complainant abandons the excess in writing. R800,000 was the historical cap.",
       "Five statutory rejection grounds: failure to exhaust internal channels, lack of merit, 3-year time-bar, pending litigation, out-of-jurisdiction.",
     ],
     topicTags: ["fais_ombud", "general_code_of_conduct"],
@@ -279,7 +287,7 @@ export const re1Lessons: RE1Lesson[] = [
     coreConcepts: [
       "Supervision allows a representative to render services before meeting full competence, provided a properly competent supervisor is appointed and accountable.",
       "The supervision arrangement must be documented in writing and reviewed; supervision status must be disclosed to clients.",
-      "The competence clock keeps running — supervision is not a permanent shelter; the representative must still complete RE5, CoB and qualification milestones within the prescribed windows.",
+      "Notice 86 clocks run from DOFA: class of business training within 12 months, RE5 within 24 months, and the recognised qualification within 6 years. Product-specific training must be completed before rendering services in that product, except for Category II, IIA and III. Honesty and integrity cannot be gained under supervision.",
     ],
     topicTags: ["dofa_timelines", "representative_oversight"],
   },
@@ -312,8 +320,9 @@ export const re1Lessons: RE1Lesson[] = [
     ],
     coreConcepts: [
       "Two debarment pathways: section 14 (FSP debars its own / recent former representative) and FSR Act s153 (Authority debars any natural person who materially contravened a financial sector law).",
-      "Section 14 process: written notice with grounds → reasonable opportunity to respond (typically one month) → decision → immediate removal from register on debarment → notify FSCA within 5 days → submit detailed grounds within 15 days.",
+      "Section 14(3)(a) requires all three pre-debarment steps: adequate written notice with grounds, reasons and terms; a written debarment policy and procedure; and a reasonable opportunity to respond. Debarment is separate from labour disciplinary findings. After the decision: immediate removal from the register, Debarment Notification Form within 5 days, detailed grounds within 15 days.",
       "Reappointment: 12-month wait for honesty/integrity debarments; immediate reappointment possible for competence-only debarments once competence is achieved.",
+      "A reconsideration application to the Financial Services Tribunal under FSR Act section 230, generally within 30 or 60 days depending on the decision, does not suspend the debarment unless the Tribunal grants a stay under section 231.",
     ],
     topicTags: ["debarment_s14"],
   },
